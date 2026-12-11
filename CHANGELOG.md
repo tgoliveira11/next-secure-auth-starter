@@ -12,6 +12,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Security
 
+- Recheck the configuration override allowlist when reading stored overrides. Reject redirects and ignore zero-count padding in Pwned Passwords range responses.
+- Return a generic HTTP 503 from the package health handler when the database is unavailable.
+
 - **Patched transitive Nano ID** — the lockfile now resolves Nano ID 3.3.18, removing the zero-size custom-generator denial-of-service advisory inherited through PostCSS.
 
 ## [0.13.0] - 2026-08-06

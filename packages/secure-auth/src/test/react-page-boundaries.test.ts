@@ -1,15 +1,14 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 const pagesDir = path.resolve("src/modules/ui/pages");
 
 function collectPageSources(dir: string): string[] {
   const sources: string[] = [];
-  for (const name of readdirSync(dir)) {
-    const filePath = path.join(dir, name);
-    if (statSync(filePath).isDirectory()) continue;
-    if (!/-page\.tsx$/.test(name)) continue;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isFile() || !/-page\.tsx$/.test(entry.name)) continue;
+    const filePath = path.join(dir, entry.name);
     sources.push(readFileSync(filePath, "utf8"));
   }
   return sources;

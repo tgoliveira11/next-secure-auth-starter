@@ -491,8 +491,10 @@ See [consumer-quick-start.md](./consumer-quick-start.md) for complete examples.
 `secureAuth.routes.health.GET` returns:
 
 ```json
-{ "ok": true, "package": "@tgoliveira/secure-auth", "version": "<installed-version>" }
+{ "ok": true, "package": "@tgoliveira/secure-auth", "version": "<installed-version>", "database": { "ready": true } }
 ```
+
+When the database check fails, the handler returns HTTP 503 with `ok: false` and `database: { ready: false, error: "Database unavailable" }`. SQL and driver diagnostics stay out of the response.
 
 Version comes from `SECURE_AUTH_PACKAGE_VERSION`, which the build embeds directly from
 `packages/secure-auth/package.json`. Consumers must not hardcode or override this value.

@@ -9,7 +9,7 @@ type AuthServiceDeps = {
 };
 
 export function createAuthService(deps: AuthServiceDeps) {
-  const { ctx, repos, rateLimit } = deps;
+  const { repos, rateLimit } = deps;
 
   return {
     async recordLoginFailure(email: string) {

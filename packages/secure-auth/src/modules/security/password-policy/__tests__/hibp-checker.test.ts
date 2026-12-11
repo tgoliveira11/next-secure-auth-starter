@@ -1,11 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { createHash } from "node:crypto";
 import { checkPasswordBreached } from "../hibp-checker";
 import { buildTestSecureAuthConfig } from "@/test/helpers/create-test-secure-auth";
-
-function sha1(password: string): string {
-  return createHash("sha1").update(password).digest("hex").toUpperCase();
-}
 
 describe("hibp checker", () => {
   const fetchMock = vi.fn();
@@ -30,7 +25,7 @@ describe("hibp checker", () => {
 
   it("returns true when password hash suffix is in mocked response", async () => {
     const password = "PwnedPassword123!";
-    const hash = sha1(password);
+    const hash = "FAF7008E2839836AAF37D17E05A95083850CB15E";
     fetchMock.mockResolvedValue({
       ok: true,
       text: async () => `${hash.slice(5)}:123`,
@@ -43,9 +38,18 @@ describe("hibp checker", () => {
     );
   });
 
+  it("ignores a matching padded entry with a zero count", async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      text: async () => "08E2839836AAF37D17E05A95083850CB15E:0",
+    });
+    await expect(checkPasswordBreached("PwnedPassword123!", enabledConfig)).resolves.toBe(false);
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
   it("returns false when password hash suffix is not in mocked response", async () => {
     const password = "UniquePassword123!";
-    const hash = sha1(password);
+
     fetchMock.mockResolvedValue({
       ok: true,
       text: async () => "000000000000000000000000000000000:1",

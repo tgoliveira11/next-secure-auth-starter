@@ -21,7 +21,7 @@ import {
 import { defaultSignOutAccount } from "@tgoliveira/secure-auth/react/client";
 import { EmailVerificationSettings } from "../features/settings/email-verification-settings.js";
 import { ChangePasswordSettings } from "../features/settings/change-password-settings.js";
-import { resolveAuthPaths, type AccountSettingsPageProps } from "./types.js";
+import type { AccountSettingsPageProps } from "./types.js";
 import { usePageTitle, useUiMessage, useUiPaths } from "./use-page-ui.js";
 
 export function AccountSettingsPage({

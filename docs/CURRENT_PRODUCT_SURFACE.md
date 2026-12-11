@@ -50,7 +50,7 @@ Consumers wire thin App Router handlers. Canonical consumer-demo mapping: `scrip
 
 | Key | Methods | Status |
 | --- | --- | --- |
-| `health` | GET | shipped — reports the build-embedded package manifest version |
+| `health` | GET | shipped — reports the installed package version and database readiness with a generic 503 on failure |
 | `loginStart` | POST | shipped |
 | `loginStartForm` | POST | shipped |
 | `loginComplete` | POST | shipped |

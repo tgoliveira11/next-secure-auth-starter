@@ -18,7 +18,6 @@ export function createNextAuthRouteHandlers(
 
   async function getHandler() {
     if (!handler) {
-      const { default: NextAuth } = await import("next-auth");
       const services = await getServices();
       handler = nextAuth(services.getAuthOptions());
     }

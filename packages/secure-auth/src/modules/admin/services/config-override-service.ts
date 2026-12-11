@@ -25,16 +25,26 @@ export const RESTRICTED_CONFIG_OVERRIDE_KEYS = [
   "sessions.singleActiveSession",
 ] as const;
 
-function setNestedPath(obj: Record<string, unknown>, path: string, value: unknown): void {
-  const parts = path.split(".");
+function applyOverride(obj: Record<string, unknown>, key: string, value: unknown): void {
+  // Apply the write-time allowlist again to persisted records.
+  if (!OVERRIDABLE_KEYS.has(key)) return;
+
+  const parts = key.split(".");
   let current = obj;
-  for (let i = 0; i < parts.length - 1; i++) {
-    if (!current[parts[i]] || typeof current[parts[i]] !== "object") {
-      current[parts[i]] = {};
+  for (const part of parts.slice(0, -1)) {
+    if (part === "__proto__" || part === "constructor" || part === "prototype") return;
+    const child = Object.hasOwn(current, part) ? current[part] : undefined;
+    if (child && typeof child === "object") {
+      current = child as Record<string, unknown>;
+    } else {
+      const branch: Record<string, unknown> = {};
+      current[part] = branch;
+      current = branch;
     }
-    current = current[parts[i]] as Record<string, unknown>;
   }
-  current[parts[parts.length - 1]] = value;
+  const field = parts[parts.length - 1];
+  if (field === "__proto__" || field === "constructor" || field === "prototype") return;
+  current[field] = value;
 }
 
 type ConfigOverrideServiceDeps = {
@@ -75,7 +85,7 @@ export function createConfigOverrideService({ config, configOverrideRepository }
     delete merged.email;
 
     for (const [key, value] of overrides) {
-      setNestedPath(merged, key, value);
+      applyOverride(merged, key, value);
     }
 
     return { ...(merged as SecureAuthConfig), db: baseConfig.db, email: baseConfig.email };

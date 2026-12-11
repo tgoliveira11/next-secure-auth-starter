@@ -51,8 +51,8 @@ describe("signInWithPasskey integration outcomes", () => {
     vi.clearAllMocks();
     vi.stubGlobal("localStorage", createStorage());
     vi.stubGlobal("sessionStorage", createStorage());
-    document.cookie = "test-app-passkey-login-user-id=; max-age=0; path=/";
-    document.cookie = "test-app-passkey-login-credential-id=; max-age=0; path=/";
+    document.cookie = "test-app-passkey-login-user-id=; max-age=0; path=/; Secure";
+    document.cookie = "test-app-passkey-login-credential-id=; max-age=0; path=/; Secure";
     Object.defineProperty(window, "PublicKeyCredential", {
       configurable: true,
       value: { isUserVerifyingPlatformAuthenticatorAvailable: vi.fn() },
