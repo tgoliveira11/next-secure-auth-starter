@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildPreferenceEtag, etagsMatch } from "../preference-etag.js";
+import { buildPreferenceEtag, etagFromPreferenceRow, etagsMatch, normalizeIfMatchHeader } from "../preference-etag.js";
 
 describe("preference-etag", () => {
   it("builds etag from updatedAt timestamp", () => {
@@ -13,4 +13,18 @@ describe("preference-etag", () => {
     expect(etagsMatch(etag, "*")).toBe(true);
     expect(etagsMatch(etag, '"456"')).toBe(false);
   });
+
+  it("derives the same ETag from a stored preference row", () => {
+    const updatedAt = new Date("2026-01-01T00:00:00.000Z");
+    expect(etagFromPreferenceRow({ updatedAt })).toBe(buildPreferenceEtag(updatedAt));
+  });
+
+  it.each([
+    [undefined, null],
+    ["  ", null],
+    ['  "123"  ', '"123"'],
+  ])("normalizes an optional If-Match header %s", (header, expected) => {
+    expect(normalizeIfMatchHeader(header)).toBe(expected);
+  });
+
 });

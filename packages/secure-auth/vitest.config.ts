@@ -1,6 +1,5 @@
 import path from "node:path";
-import type { Plugin } from "vite";
-import { defineConfig } from "vitest/config";
+import { defineConfig, type Plugin } from "vitest/config";
 
 const packageSrc = path.resolve(__dirname, "./src");
 

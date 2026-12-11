@@ -71,4 +71,27 @@ describe("requireSameOriginRequest", () => {
     });
     expect(() => requireSameOriginRequest(request, config)).toThrow(SameOriginError);
   });
+
+  it.each(["https://admin.example", "https://other.example"])(
+    "allows explicitly configured browser origin %s", (origin) => {
+      const configured = buildTestSecureAuthConfig({
+        webauthn: {
+          ...config.webauthn,
+          origins: ["https://other.example", "invalid"],
+        },
+        security: {
+          sameOriginProtection: { enabled: true, allowedOrigins: ["https://admin.example", "invalid"] },
+        },
+      });
+      const request = new Request("http://localhost/api/account", { headers: { Origin: origin } });
+      expect(() => requireSameOriginRequest(request, configured)).not.toThrow();
+    }
+  );
+
+  it.each([undefined, "invalid"])("rejects missing or invalid fallback header %s", (referer) => {
+    const headers = referer ? { Referer: referer } : undefined;
+    const request = new Request("http://localhost/api/account", { headers });
+    expect(() => requireSameOriginRequest(request, config)).toThrow(SameOriginError);
+  });
+
 });

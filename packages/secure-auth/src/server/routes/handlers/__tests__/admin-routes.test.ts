@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   requireMutatingAdminUser: vi.fn(),
   listUsers: vi.fn(),
   approveUser: vi.fn(),
+  setUserStatus: vi.fn(),
   listLockedAccounts: vi.fn(),
   listFrozenAccounts: vi.fn(),
   unlockByUserId: vi.fn(),
@@ -50,6 +51,7 @@ async function buildServices() {
       ...base.adminService,
       listUsers: mocks.listUsers,
       approveUser: mocks.approveUser,
+      setUserStatus: mocks.setUserStatus,
     },
     lockoutService: {
       ...base.lockoutService,
@@ -88,6 +90,7 @@ describe("admin API routes", () => {
     mocks.listFrozenAccounts.mockResolvedValue([]);
     mocks.unlockByUserId.mockResolvedValue(undefined);
     mocks.approveUser.mockResolvedValue(null);
+    mocks.setUserStatus.mockResolvedValue(null);
     mocks.listCodes.mockResolvedValue([]);
     mocks.generateCode.mockResolvedValue({ code: "ABC123" });
     mocks.revokeCode.mockResolvedValue(undefined);
@@ -332,4 +335,87 @@ describe("admin API routes", () => {
     const res = await createGetHandler(services)(new Request("http://localhost"));
     expect(res.status).toBe(401);
   });
+
+  it.each([
+    ["config", () => import("../admin/admin-config.js")],
+    ["invites", () => import("../admin/admin-invites.js")],
+    ["waitlist", () => import("../admin/admin-waitlist.js")],
+    ["API keys", () => import("../admin/admin-api-keys.js")],
+    ["users", () => import("../admin/admin-users.js")],
+  ] as const)("protects the %s listing when admin access is unavailable", async (_, load) => {
+    const { createGetHandler } = await load();
+    const handler = createGetHandler(services);
+    mocks.requireAdminUser.mockRejectedValueOnce(new AdminDisabledError());
+    expect((await handler(new Request("http://localhost"))).status).toBe(404);
+    mocks.requireAdminUser.mockRejectedValueOnce(new ForbiddenError());
+    expect((await handler(new Request("http://localhost"))).status).toBe(403);
+  });
+
+  it.each([
+    ["config update", "POST", async () => (await import("../admin/admin-config.js")).createPostHandler],
+    ["config delete", "DELETE", async () => (await import("../admin/admin-config.js")).createDeleteHandler],
+    ["invite create", "POST", async () => (await import("../admin/admin-invites.js")).createPostHandler],
+    ["invite revoke", "DELETE", async () => (await import("../admin/admin-invites.js")).createDeleteHandler],
+    ["waitlist approve", "POST", async () => (await import("../admin/admin-waitlist.js")).createPostHandler],
+    ["API key create", "POST", async () => (await import("../admin/admin-api-keys.js")).createPostHandler],
+    ["API key revoke", "DELETE", async () => (await import("../admin/admin-api-keys.js")).createDeleteHandler],
+  ] as const)("rejects invalid input and forbidden access for %s", async (_, method, load) => {
+    const createHandler = await load();
+    const handler = createHandler(services);
+    expect((await handler(new Request("http://localhost", { method, body: "[]" }))).status).toBe(400);
+
+    mocks.requireMutatingAdminUser.mockRejectedValueOnce(new ForbiddenError());
+    expect((await handler(new Request("http://localhost", { method, body: "{}" }))).status).toBe(403);
+  });
+
+  it("passes list filters and their defaults to the user service", async () => {
+    const { createGetHandler } = await import("../admin/admin-users.js");
+    const handler = createGetHandler(services);
+    await handler(new Request("http://localhost"));
+    expect(mocks.listUsers).toHaveBeenLastCalledWith({
+      role: undefined, status: undefined, search: undefined, limit: 50, offset: 0,
+    });
+    await handler(new Request("http://localhost?role=user&status=active&search=Alex&limit=500&offset=9"));
+    expect(mocks.listUsers).toHaveBeenLastCalledWith({
+      role: "user", status: "active", search: "Alex", limit: 200, offset: 9,
+    });
+  });
+
+  it.each([
+    ["active", { id: USER_ID, status: "active" }, 200],
+    ["suspended", { error: "Cannot suspend this account" }, 422],
+    ["active", null, 404],
+  ] as const)("maps the result of setting user status to %s", async (status, result, code) => {
+    mocks.setUserStatus.mockResolvedValueOnce(result);
+    const { createPostHandler } = await import("../admin/admin-users.js");
+    const response = await createPostHandler(services)(
+      new Request("http://localhost", { method: "POST", body: JSON.stringify({ status }) }),
+      { params: Promise.resolve({ id: USER_ID }) }
+    );
+    expect(response.status).toBe(code);
+    expect(mocks.setUserStatus).toHaveBeenCalledWith(USER_ID, status, ADMIN_ID);
+  });
+
+  it("rejects an invalid user update before calling the user service", async () => {
+    const { createPostHandler } = await import("../admin/admin-users.js");
+    const response = await createPostHandler(services)(
+      new Request("http://localhost", { method: "POST", body: JSON.stringify({ status: "unknown" }) }),
+      { params: Promise.resolve({ id: USER_ID }) }
+    );
+    expect(response.status).toBe(400);
+    expect(mocks.setUserStatus).not.toHaveBeenCalled();
+  });
+
+  it("returns the approved waitlist user", async () => {
+    const approved = { id: USER_ID, status: "active" };
+    mocks.approveUser.mockResolvedValueOnce(approved);
+    const { createPostHandler } = await import("../admin/admin-waitlist.js");
+    const response = await createPostHandler(services)(
+      new Request("http://localhost", { method: "POST", body: JSON.stringify({ userId: USER_ID }) })
+    );
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual(approved);
+    expect(mocks.approveUser).toHaveBeenCalledWith(USER_ID, ADMIN_ID);
+  });
+
 });

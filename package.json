@@ -38,21 +38,21 @@
     "sync:consumer-demo:check": "node scripts/sync-consumer-demo-routes.mjs --check"
   },
   "devDependencies": {
-    "brace-expansion": "5.0.9",
+    "brace-expansion": "5.1.4",
     "esbuild": "0.28.1",
-    "js-yaml": "4.3.1",
-    "next": "^16.2.12",
+    "js-yaml": "4.3.3",
+    "next": "^16.5.1",
     "postcss": "8.5.23",
-    "sharp": "^0.35.3"
+    "sharp": "^0.35.6"
   },
   "overrides": {
     "brace-expansion": "$brace-expansion",
     "esbuild": "$esbuild",
     "postcss": "$postcss",
     "sharp": "$sharp",
-    "nodemailer": "9.0.3",
+    "nodemailer": "10.6.6",
     "uuid": "11.1.1",
-    "happy-dom": "20.10.3",
+    "happy-dom": "21.0.4",
     "next": {
       ".": "$next",
       "postcss": "$postcss",
@@ -60,7 +60,7 @@
     },
     "next-auth": {
       "uuid": "11.1.1",
-      "nodemailer": "9.0.3"
+      "nodemailer": "10.6.6"
     }
   },
   "engines": {
