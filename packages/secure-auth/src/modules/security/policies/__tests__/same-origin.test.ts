@@ -88,7 +88,8 @@ describe("requireSameOriginRequest", () => {
     }
   );
 
-  it.each([{}, { Referer: "invalid" }])("rejects missing or invalid fallback headers", (headers) => {
+  it.each([undefined, "invalid"])("rejects missing or invalid fallback header %s", (referer) => {
+    const headers = referer ? { Referer: referer } : undefined;
     const request = new Request("http://localhost/api/account", { headers });
     expect(() => requireSameOriginRequest(request, config)).toThrow(SameOriginError);
   });

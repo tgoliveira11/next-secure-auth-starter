@@ -14,7 +14,7 @@ describe("usePasswordManagerFormSubmit", () => {
     }
 
     const view = render(<Form />);
-    const form = view.getByRole<HTMLFormElement>("form", { name: "Sign in" });
+    const form = view.getByRole("form", { name: "Sign in" }) as HTMLFormElement;
     form.submit();
     expect(handler).toHaveBeenCalledOnce();
     view.unmount();
