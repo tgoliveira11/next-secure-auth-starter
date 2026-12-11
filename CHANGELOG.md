@@ -6,6 +6,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Update the Argon2 native package to 2.1.0 and refresh the CI, accessibility, and development harness dependencies.
+
 ## [0.13.1] - 2026-12-11
 
 ### Changed
