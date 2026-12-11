@@ -1,6 +1,5 @@
-import { defineConfig } from "vitest/config";
+import { defineConfig, type Plugin } from "vitest/config";
 import path from "path";
-import type { Plugin } from "vite";
 
 const repoRoot = path.resolve(__dirname, "../..");
 const packageSrc = path.resolve(repoRoot, "packages/secure-auth/src");

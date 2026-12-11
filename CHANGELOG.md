@@ -12,6 +12,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Security
 
+- Refresh the audited dependency graph and validate the optional Outpost adapter against Outpost 2.1.1.
+
 - Recheck the configuration override allowlist when reading stored overrides. Reject redirects and ignore zero-count padding in Pwned Passwords range responses.
 - Return a generic HTTP 503 from the package health handler when the database is unavailable.
 
