@@ -23,6 +23,7 @@ export async function checkPasswordBreached(
   }
 
   try {
+    // Pwned Passwords requires a SHA-1 range prefix. The full digest is never stored or sent.
     const sha1 = createHash("sha1").update(password).digest("hex").toUpperCase();
     const prefix = sha1.slice(0, 5);
     const suffix = sha1.slice(5);
@@ -33,6 +34,7 @@ export async function checkPasswordBreached(
     try {
       const response = await fetch(`${HIBP_RANGE_URL}/${prefix}`, {
         signal: controller.signal,
+        redirect: "error",
         headers: {
           "Add-Padding": "true",
         },
@@ -45,8 +47,8 @@ export async function checkPasswordBreached(
 
       const body = await response.text();
       return body.split("\n").some((line) => {
-        const [hashSuffix] = line.trim().split(":");
-        return hashSuffix?.toUpperCase() === suffix;
+        const [hashSuffix, count] = line.trim().split(":");
+        return hashSuffix?.toUpperCase() === suffix && Number(count) > 0;
       });
     } finally {
       clearTimeout(timeout);

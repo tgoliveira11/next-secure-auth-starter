@@ -25,6 +25,24 @@ describe("config override service", () => {
     expect(configOverrideRepository.set).not.toHaveBeenCalled();
   });
 
+  it("ignores restricted overrides loaded from storage while applying allowed keys", async () => {
+    const base = {
+      passwordPolicy: { checkBreachedPasswords: true },
+      profile: { enabled: true },
+    } as never;
+    configOverrideRepository.getAll.mockResolvedValueOnce([
+      { key: "passwordPolicy.checkBreachedPasswords", value: false },
+      { key: "profile.enabled", value: false },
+    ]);
+    const service = createConfigOverrideService({ config: base, configOverrideRepository });
+
+    await expect(service.applyOverrides(base)).resolves.toMatchObject({
+      passwordPolicy: { checkBreachedPasswords: true },
+      profile: { enabled: false },
+    });
+    expect(base).toMatchObject({ profile: { enabled: true } });
+  });
+
   it("allows operational override keys", async () => {
     const service = createConfigOverrideService({
       config: { admin: { configCacheTtlSeconds: 0 } } as never,

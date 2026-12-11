@@ -30,7 +30,7 @@ describe("health route", () => {
     });
   });
 
-  it("reports schema migration hints when users columns are missing", async () => {
+  it("keeps schema diagnostics out of the public response", async () => {
     const routes = createRoutes(async () =>
       mockServices(
         mockDb(async () => {
@@ -47,7 +47,7 @@ describe("health route", () => {
       version: SECURE_AUTH_PACKAGE_VERSION,
       database: {
         ready: false,
-        error: expect.stringContaining("0002_v0_3_admin_platform.sql"),
+        error: "Database unavailable",
       },
     });
   });

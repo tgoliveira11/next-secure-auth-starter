@@ -1,5 +1,4 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { createHash } from "node:crypto";
 import { getTestServices } from "@/test/helpers/mock-services";
 import { BREACHED_PASSWORD_ERROR } from "@/modules/security/password-policy/hibp-checker";
 import type { SecureAuthServices } from "@/core/types";
@@ -16,10 +15,6 @@ vi.mock("@/modules/captcha/services/turnstile-verifier", () => ({
 
 let services: SecureAuthServices;
 const fetchMock = vi.fn();
-
-function sha1(password: string): string {
-  return createHash("sha1").update(password).digest("hex").toUpperCase();
-}
 
 async function buildServices() {
   return getTestServices(
@@ -59,7 +54,7 @@ describe("register HIBP integration", () => {
 
   it("registration with breached password returns 400 with breach error message", async () => {
     const password = "BreachedPassword123!";
-    const hash = sha1(password);
+    const hash = "CAECF9AB8F469628F35A32CAC251E220464F7F82";
     fetchMock.mockResolvedValue({
       ok: true,
       text: async () => `${hash.slice(5)}:99`,
@@ -81,7 +76,7 @@ describe("register HIBP integration", () => {
 
   it("registration with clean password returns 201", async () => {
     const password = "CleanUniquePassword123!";
-    const hash = sha1(password);
+
     fetchMock.mockResolvedValue({
       ok: true,
       text: async () => "000000000000000000000000000000000:1",

@@ -19,7 +19,6 @@ import type {
   PortableVaultGrantsEnabledConfig,
 } from "@/core/types";
 import {
-  PORTABLE_VAULT_GRANT_PURPOSE,
   type PortableVaultBrokerReceiptClaimsV1,
   type PortableVaultEphemeralPublicKeyJwk,
   type PortableVaultGrantClaimsV1,
@@ -218,6 +217,7 @@ export function normalizeAndThumbprintEphemeralPublicKey(
     throw new PortableVaultGrantValidationError("Invalid ephemeral public key");
   }
 
+  // RFC 7638 thumbprint of the canonical public JWK members.
   const canonical = JSON.stringify({ crv: value.crv, kty: value.kty, x: value.x, y: value.y });
   return {
     jwk: { kty: "EC", crv: "P-256", x: value.x, y: value.y },

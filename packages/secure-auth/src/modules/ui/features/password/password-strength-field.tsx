@@ -18,7 +18,6 @@ import { PasswordFieldFeedbackPlacement } from "../auth/password-feedback-placem
 import { useResolvedPasswordPolicy } from "../auth/use-resolved-password-policy.js";
 import { usePasswordStrengthPosition } from "../../pages/use-page-ui.js";
 import { useControllableString } from "./use-controllable-string.js";
-import { cn } from "../../lib/cn.js";
 
 export type PasswordStrengthFieldProps = {
   id?: string;

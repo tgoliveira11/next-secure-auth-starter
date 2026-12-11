@@ -3,11 +3,7 @@ import {
   TWO_FACTOR_BACKUP_CODE_COUNT,
   TWO_FACTOR_SESSION_UPGRADE_TTL_MS,
 } from "@/modules/two-factor/lib/constants";
-import {
-  generateBackupCodes,
-  hashBackupCode,
-  normalizeBackupCode,
-} from "@/modules/two-factor/policies/backup-code";
+import { generateBackupCodes } from "@/modules/two-factor/policies/backup-code";
 import { RateLimitError } from "@/modules/rate-limit/index";
 import type { EncryptedTwoFactorSecret } from "@/modules/two-factor/policies/two-factor-secret-crypto";
 import {

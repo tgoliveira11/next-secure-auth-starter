@@ -1,3 +1,4 @@
+import { safeLogger } from "../../modules/security/logger/index.js";
 import type { SecureAuthServices } from "../../core/types.js";
 import { SECURE_AUTH_PACKAGE_VERSION } from "../../core/package-version.js";
 
@@ -96,18 +97,16 @@ export function createRoutes(getServices: () => Promise<SecureAuthServices>) {
         }
       );
     } catch (error) {
-      const { getDatabaseErrorHint, extractPostgresMessage } = await import(
-        "../../modules/database/lib/database-errors.js"
-      );
-      const hint = getDatabaseErrorHint(error);
-
+      safeLogger.warn("Secure Auth database health check failed", {
+        errorType: error instanceof Error ? error.name : "UnknownError",
+      });
       return new Response(
         JSON.stringify({
           ok: false,
           ...base,
           database: {
             ready: false,
-            error: hint ?? extractPostgresMessage(error),
+            error: "Database unavailable",
           },
         }),
         {

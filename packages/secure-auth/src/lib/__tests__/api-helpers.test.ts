@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { apiError, parseJsonBody } from "../api-helpers";
 import { UnauthorizedError } from "@/modules/auth/lib/session";
 import { TwoFactorEncryptionKeyError } from "@/modules/two-factor/policies/two-factor-secret-crypto";

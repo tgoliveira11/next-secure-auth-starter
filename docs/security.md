@@ -422,3 +422,7 @@ second registration.
 See [consumer-passkey-capability-boundaries.md](./consumer-passkey-capability-boundaries.md),
 [passkey-registration-capability-boundary-audit.md](./passkey-registration-capability-boundary-audit.md),
 and [passkey-credential-interoperability.md](./passkey-credential-interoperability.md).
+
+## Persisted configuration overrides and health checks
+
+The admin override allowlist applies when saving and reading stored overrides. The public package health handler reports database readiness and gives a generic HTTP 503 on failure. Pwned Passwords checks use the documented five-character SHA-1 prefix over HTTPS, reject redirects, and ignore padded entries with a zero count.
