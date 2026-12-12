@@ -77,12 +77,9 @@ jobs:
         env:
           RELEASE_VERSION: ${{ steps.release.outputs.version }}
         run: |
-          PACKAGE_NAME=$(node -p "require('./packages/secure-auth/package.json').name")
-          if npm view "${PACKAGE_NAME}@${RELEASE_VERSION}" version >/dev/null 2>&1; then
-            echo "published=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "published=false" >> "$GITHUB_OUTPUT"
-          fi
+          set -euo pipefail
+          published=$(node scripts/verify-npm-release.mjs exists "$RELEASE_VERSION")
+          echo "published=$published" >> "$GITHUB_OUTPUT"
 
       - name: Inspect existing release state
         id: state
@@ -109,7 +106,14 @@ jobs:
         if: steps.registry.outputs.published == 'false'
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish "${{ steps.pack.outputs.tarball }}" --access public --provenance
+          RELEASE_TARBALL: ${{ steps.pack.outputs.tarball }}
+        run: npm publish "$RELEASE_TARBALL" --registry https://registry.npmjs.org/ --access public --provenance
+
+      - name: Verify public npm metadata and tarball integrity
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+          RELEASE_TARBALL: ${{ steps.pack.outputs.tarball }}
+        run: node scripts/verify-npm-release.mjs verify "$RELEASE_VERSION" "$RELEASE_TARBALL"
 
       - name: Create and push the release tag
         if: steps.state.outputs.tag_exists == 'false'
@@ -141,4 +145,5 @@ jobs:
         run: |
           echo "## secure-auth ${RELEASE_VERSION}" >> "$GITHUB_STEP_SUMMARY"
           echo "- npm publication already existed: ${ALREADY_PUBLISHED}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Public npm tarball integrity: verified" >> "$GITHUB_STEP_SUMMARY"
           echo "- Git tag: secure-auth-v${RELEASE_VERSION}" >> "$GITHUB_STEP_SUMMARY"

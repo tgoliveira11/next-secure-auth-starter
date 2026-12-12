@@ -114,6 +114,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Test npm release registry verification
+        run: node --test scripts/verify-npm-release.test.mjs
+
       - name: Build package (dist required by consumer-entrypoints tests)
         run: npm run build -w @tgoliveira/secure-auth
 

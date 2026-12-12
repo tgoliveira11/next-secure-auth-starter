@@ -75,7 +75,7 @@ The workflow refuses a premature dispatch while release notes are still in `Unre
 4. Reject npm version collisions and inconsistent pre-existing tags.
 5. `npm publish` with provenance (OIDC / Trusted Publishing).
 6. Create and push `secure-auth-vX.Y.Z` tag (`git config` set on runner).
-7. Create GitHub Release if missing.
+8. Create GitHub Release if missing.
 
 ## Recovery mode
 
@@ -85,6 +85,12 @@ Use when a release partially succeeded (e.g. npm published but tag missing):
 2. Re-run **Publish package to npmjs** on `main` with a blank version.
 
 The workflow skips duplicate npm publish and completes missing tag/release steps.
+
+If a previous run reported that npm accepted the upload but the release is unavailable, verify
+the public metadata and tarball directly. The workflow waits for distribution for a bounded period
+and fails if the bytes are unavailable or do not match the validated artifact. Preserve existing
+tags and GitHub Releases while investigating a registry inconsistency.
+
 
 ## One-time setup
 
