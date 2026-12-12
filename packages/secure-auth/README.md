@@ -156,7 +156,7 @@ replace the challenge, RP ID, user-verification policy, or credentials. Pair it 
 
 Deterministic cross-device vault unlock should use the separate, opt-in portable broker grant
 module. It runs a dedicated UV-required assertion after full account authentication, signs a
-short-lived ES256 grant, and verifies/consumes broker completion receipts without importing
+short-lived broker grant (ES256 by default, with an opt-in ML-DSA-65 signature pilot), and verifies/consumes broker completion receipts without importing
 vault-core or receiving PUK/PRF/UVK material. See
 [portable-vault-grants.md](../../docs/portable-vault-grants.md).
 

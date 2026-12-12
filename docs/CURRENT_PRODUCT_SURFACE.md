@@ -84,7 +84,7 @@ Consumers wire thin App Router handlers. Canonical consumer-demo mapping: `scrip
 | `passkeyById` | DELETE | shipped |
 | `passkeyEnableSignIn` | POST | shipped — explicit vault-only credential promotion |
 | `passkeyPortableVaultGrantOptions` | POST | opt-in (`webauthn.portableVaultGrants.enabled`) — exact-credential UV ceremony |
-| `passkeyPortableVaultGrantVerify` | POST | opt-in — issue short-lived ES256 broker grant |
+| `passkeyPortableVaultGrantVerify` | POST | opt-in — issue short-lived broker grant (ES256 by default, ML-DSA-65 pilot opt-in) |
 | `passkeyPortableVaultGrantFinalize` | POST | opt-in — verify and single-use consume broker completion receipt |
 | `sessionsList` | GET | shipped |
 | `sessionById` | DELETE | shipped |

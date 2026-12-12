@@ -550,7 +550,7 @@ See [consumer-passkey-capability-boundaries.md](./consumer-passkey-capability-bo
 ### Portable vault grants
 
 When `webauthn.portableVaultGrants.enabled` is `true`, the three portable-vault route keys issue and
-finalize session-bound ES256 broker authorization. Browser consumers use
+finalize session-bound broker authorization (ES256 by default, ML-DSA-65 pilot opt-in). Browser consumers use
 `requestPortableVaultGrant` and `passkeyPortableVaultGrantApi` from
 `@tgoliveira/secure-auth/client` (also re-exported where applicable from `react/client`). This is a
 dedicated WebAuthn assertion after complete account authentication; neither login nor registration

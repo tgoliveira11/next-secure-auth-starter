@@ -239,11 +239,11 @@ as a vault enrollment or unlock challenge.
 The opt-in `webauthn.portableVaultGrants` module provides that distinct ceremony without importing
 vault-core. It requires a same-origin, fully authenticated account session (TOTP complete), selects
 exactly one credential, requires UV, and compare-and-sets the authoritative counter/revision. Its
-ES256 grant binds `purpose`, `action`, opaque UUID subject, app, credential, UUID request/JTI, and
+grant (ES256 by default) binds `purpose`, `action`, opaque UUID subject, app, credential, UUID request/JTI, and
 short expiry; unlock also binds an envelope UUID and RFC 7638 ephemeral P-256 thumbprint. Login
 never emits this grant.
 
-Enrollment/revocation capability flags change only after an ES256 broker receipt matches the
+Enrollment/revocation capability flags change only after a broker receipt signed with the configured algorithm matches the
 session-bound operation, app, subject, action, credential, request, grant JTI, and envelope and is
 atomically consumed. Unlock receipts are consumed as well before the app installs the restored UVK.
 Grant/receipt operation storage contains hashes and metadata only. See

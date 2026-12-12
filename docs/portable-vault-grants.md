@@ -2,7 +2,7 @@
 
 This opt-in module lets one WebAuthn credential authorize an independent portable vault broker
 without turning account login into vault unlock. Secure-auth verifies a dedicated, UV-required
-assertion and issues a short-lived ES256 grant. It never receives a Portable Unlock Key (PUK), PRF
+assertion and issues a short-lived broker grant (ES256 by default). It never receives a Portable Unlock Key (PUK), PRF
 output, an ephemeral private key, a User Vault Key, or decrypted vault data.
 
 Use this module with the portable broker APIs in `@tgoliveira/vault-core`. Legacy PRF envelopes are
@@ -81,6 +81,30 @@ raw application user ID.
 
 Apply `0005_nasty_slipstream.sql` before enabling the feature.
 
+## ML-DSA-65 signature pilot
+
+Use current Node 24 LTS or later and an isolated broker registration with synthetic data. Leave
+`signatureAlgorithm` unset for the existing ES256 profile. For a dedicated pilot app, configure
+`signatureAlgorithm: "ML-DSA-65"` in Secure Auth and on the matching broker client. Both sides keep
+the existing version 1 claims and bind the signature algorithm to trusted configuration.
+A pilot registration accepts only ML-DSA-65. It never falls back to ES256.
+
+For this profile, the same base64url configuration fields carry RFC 9964 JWKs with
+`kty: "AKP"`, `alg: "ML-DSA-65"`, a unique `kid`, and `pub`. Only the private JWK also
+contains `priv`. Generate separate Secure Auth grant and broker receipt key pairs; exchange
+only the public JWKs. Include both the old and new ML-DSA receipt public keys during receipt
+rotation, then retire the old key after the receipt lifetime and clock tolerance have elapsed.
+Hold grant issuance while replacing its registered verification key and wait out the grant
+lifetime before removing the old registration.
+
+Verify enroll, unlock, and revoke with the new client in an isolated environment before
+considering a rollout. Check that a correctly formed ES256 grant or receipt is rejected by
+the pilot and that a separate legacy registration continues to work. Roll back by disabling
+or removing the isolated pilot registration. No data migration is required.
+
+This profile changes authorization signatures. WebAuthn and the P-256 key sealing used for vault
+unlock retain their existing cryptography. See [RFC 9964](https://www.rfc-editor.org/rfc/rfc9964.html).
+
 ## Route wiring
 
 ```typescript
@@ -103,7 +127,7 @@ are bound to that exact account-session row, expire quickly, and are single-use.
 ## Grant contract
 
 `requestPortableVaultGrant()` runs a new assertion against exactly one active credential with
-`userVerification: "required"`. It returns a compact ES256 JWS only after signature verification and
+`userVerification: "required"`. It returns a compact JWS using the configured algorithm only after signature verification and
 an atomic WebAuthn counter/revision update.
 
 `passkeyAccountApi.list()` returns both the database `id` used as `credentialDbId` in grant requests

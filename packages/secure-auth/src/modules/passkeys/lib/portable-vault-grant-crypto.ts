@@ -14,8 +14,6 @@ import {
 } from "jose";
 import { z } from "zod";
 import type {
-  PortableVaultBrokerReceiptPublicJwk,
-  PortableVaultGrantPrivateJwk,
   PortableVaultGrantsEnabledConfig,
 } from "@/core/types";
 import {
@@ -47,7 +45,21 @@ const privateJwkSchema = publicJwkSchema
   .extend({ d: z.string().regex(BASE64URL_32_BYTES) })
   .strict();
 
-const receiptPublicJwksSchema = z.array(publicJwkSchema).min(1).max(10);
+const mlDsaPublicJwkSchema = z.object({
+  kty: z.literal("AKP"),
+  alg: z.literal("ML-DSA-65"),
+  pub: z.string().regex(/^[A-Za-z0-9_-]{2603}$/),
+  kid: z.string().min(1).max(128),
+  use: z.literal("sig").optional(),
+}).strict();
+
+const mlDsaPrivateJwkSchema = mlDsaPublicJwkSchema.extend({
+  priv: z.string().regex(BASE64URL_32_BYTES),
+}).strict();
+
+function signatureAlgorithm(config: PortableVaultGrantsEnabledConfig) {
+  return config.signatureAlgorithm ?? "ES256";
+}
 
 const receiptClaimsSchema = z
   .object({
@@ -95,20 +107,16 @@ function decodeBase64UrlJson(value: string): unknown {
   return JSON.parse(bytes.toString("utf8"));
 }
 
-function readGrantPrivateJwk(
-  config: PortableVaultGrantsEnabledConfig
-): PortableVaultGrantPrivateJwk {
-  return privateJwkSchema.parse(
-    decodeBase64UrlJson(config.grantPrivateJwkB64)
-  ) as PortableVaultGrantPrivateJwk;
+function readGrantPrivateJwk(config: PortableVaultGrantsEnabledConfig) {
+  const schema = signatureAlgorithm(config) === "ML-DSA-65"
+    ? mlDsaPrivateJwkSchema : privateJwkSchema;
+  return schema.parse(decodeBase64UrlJson(config.grantPrivateJwkB64));
 }
 
-function readBrokerReceiptPublicJwks(
-  config: PortableVaultGrantsEnabledConfig
-): PortableVaultBrokerReceiptPublicJwk[] {
-  return receiptPublicJwksSchema.parse(
-    decodeBase64UrlJson(config.brokerReceiptPublicJwksB64)
-  ) as PortableVaultBrokerReceiptPublicJwk[];
+function readBrokerReceiptPublicJwks(config: PortableVaultGrantsEnabledConfig) {
+  const schema = signatureAlgorithm(config) === "ML-DSA-65"
+    ? mlDsaPublicJwkSchema : publicJwkSchema;
+  return z.array(schema).min(1).max(10).parse(decodeBase64UrlJson(config.brokerReceiptPublicJwksB64));
 }
 
 function decodeCanonicalCoordinate(value: string): Buffer {
@@ -129,6 +137,7 @@ export function validatePortableVaultGrantsConfig(
   if (!broker?.enabled) return;
 
   const enabled = broker as unknown as PortableVaultGrantsEnabledConfig;
+  const algorithm = signatureAlgorithm(enabled);
   const ttl = enabled.ttlSeconds ?? 60;
   const subjectBytes = Buffer.from(enabled.opaqueSubjectKey ?? "", "base64url");
   if (
@@ -140,6 +149,7 @@ export function validatePortableVaultGrantsConfig(
     enabled.appId.length > 128 ||
     !URL.canParse(enabled.audience) ||
     !URL.canParse(enabled.brokerReceiptIssuer) ||
+    (algorithm !== "ES256" && algorithm !== "ML-DSA-65") ||
     !Number.isInteger(ttl) ||
     ttl < 15 ||
     ttl > 120 ||
@@ -161,25 +171,19 @@ export function validatePortableVaultGrantsConfig(
       throw new Error("duplicate receipt key id");
     }
     const signingKey = createPrivateKey({ key: grantPrivateJwk, format: "jwk" });
-    if (
-      signingKey.asymmetricKeyType !== "ec" ||
-      signingKey.asymmetricKeyDetails?.namedCurve !== "prime256v1"
-    ) {
-      throw new Error("invalid signing key");
-    }
+    const isExpectedKey = (key: ReturnType<typeof createPrivateKey>) =>
+      algorithm === "ML-DSA-65"
+        ? String(key.asymmetricKeyType) === "ml-dsa-65"
+        : key.asymmetricKeyType === "ec" && key.asymmetricKeyDetails?.namedCurve === "prime256v1";
+    if (!isExpectedKey(signingKey)) throw new Error("invalid signing key");
     for (const receiptKey of receiptPublicJwks) {
-      const publicKey = createPublicKey({ key: receiptKey, format: "jwk" });
-      if (
-        publicKey.asymmetricKeyType !== "ec" ||
-        publicKey.asymmetricKeyDetails?.namedCurve !== "prime256v1" ||
-        "d" in receiptKey
-      ) {
+      if (!isExpectedKey(createPublicKey({ key: receiptKey, format: "jwk" }))) {
         throw new Error("invalid receipt key");
       }
     }
   } catch {
     throw new PortableVaultGrantConfigurationError(
-      "Invalid webauthn.portableVaultGrants ES256 key configuration"
+      `Invalid webauthn.portableVaultGrants ${algorithm} key configuration`
     );
   }
 }
@@ -253,16 +257,17 @@ export async function signPortableVaultGrant(
   claims: PortableVaultGrantClaimsV1
 ): Promise<string> {
   const privateJwk = readGrantPrivateJwk(config);
-  const key = await importJWK(privateJwk, "ES256");
+  const alg = signatureAlgorithm(config);
+  const key = await importJWK(privateJwk, alg);
   return new CompactSign(new TextEncoder().encode(JSON.stringify(claims)))
-    .setProtectedHeader({ alg: "ES256", kid: privateJwk.kid, typ: "JWT" })
+    .setProtectedHeader({ alg, kid: privateJwk.kid, typ: "JWT" })
     .sign(key);
 }
 
 function findReceiptKey(
-  keys: PortableVaultBrokerReceiptPublicJwk[],
+  keys: ReturnType<typeof readBrokerReceiptPublicJwks>,
   kid: string | undefined
-): PortableVaultBrokerReceiptPublicJwk {
+) {
   const key = kid ? keys.find((candidate) => candidate.kid === kid) : undefined;
   if (!key) throw new PortableVaultGrantValidationError("Invalid broker completion receipt");
   return key;
@@ -279,10 +284,11 @@ export async function verifyPortableVaultBrokerReceipt(
   } catch {
     throw new PortableVaultGrantValidationError("Invalid broker completion receipt");
   }
-  if (protectedHeader.alg !== "ES256" || protectedHeader.typ !== "JWT") {
+  const alg = signatureAlgorithm(config);
+  if (protectedHeader.alg !== alg || protectedHeader.typ !== "JWT") {
     throw new PortableVaultGrantValidationError("Invalid broker completion receipt");
   }
-  let receiptKeys: PortableVaultBrokerReceiptPublicJwk[];
+  let receiptKeys: ReturnType<typeof readBrokerReceiptPublicJwks>;
   try {
     receiptKeys = readBrokerReceiptPublicJwks(config);
   } catch {
@@ -292,8 +298,8 @@ export async function verifyPortableVaultBrokerReceipt(
 
   let payload: Uint8Array;
   try {
-    const key = await importJWK(keyConfig, "ES256");
-    ({ payload } = await compactVerify(receipt, key, { algorithms: ["ES256"] }));
+    const key = await importJWK(keyConfig, alg);
+    ({ payload } = await compactVerify(receipt, key, { algorithms: [alg] }));
   } catch {
     throw new PortableVaultGrantValidationError("Invalid broker completion receipt");
   }
