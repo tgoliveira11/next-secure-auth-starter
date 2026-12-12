@@ -1,5 +1,5 @@
 import { generateKeyPairSync } from "node:crypto";
-import { CompactSign, compactVerify, importJWK } from "jose";
+import { CompactSign, compactVerify, exportJWK, generateKeyPair, importJWK } from "jose";
 import { describe, expect, it } from "vitest";
 import type {
   PortableVaultBrokerReceiptPublicJwk,
@@ -306,5 +306,76 @@ describe("portable vault grant crypto", () => {
         claims.iat + 1
       )
     ).rejects.toBeInstanceOf(PortableVaultGrantValidationError);
+  });
+});
+
+it("rejects unrecognized algorithms and legacy keys in an explicitly configured pilot", async () => {
+  const invalid = {
+    ...buildConfig(),
+    signatureAlgorithm: "unexpected",
+  } as unknown as PortableVaultGrantsEnabledConfig;
+  expect(() => validatePortableVaultGrantsConfig(configWrapper(invalid)))
+    .toThrow(PortableVaultGrantConfigurationError);
+
+  const config = buildConfig({
+    signatureAlgorithm: "ML-DSA-65",
+    grantPrivateJwkB64: b64Json({
+      kty: "AKP", alg: "ML-DSA-65", kid: "invalid-test-key",
+      pub: Buffer.alloc(1952).toString("base64url"),
+      priv: Buffer.alloc(32).toString("base64url"),
+    }),
+  });
+  // The legacy receipt key is rejected before the malformed private key can be imported.
+  expect(() => validatePortableVaultGrantsConfig(configWrapper(config)))
+    .toThrow(/ML-DSA-65 key configuration/);
+  const claims = buildReceiptClaims();
+  await expect(verifyPortableVaultBrokerReceipt(config, await signReceipt(claims), claims.iat))
+    .rejects.toThrow(PortableVaultGrantValidationError);
+});
+
+describe.skipIf(Number(process.versions.node.split(".")[0]) < 24)("ML-DSA-65 broker pilot", () => {
+  it("signs grants and verifies rotating receipt keys without accepting ES256", async () => {
+    const auth = await generateKeyPair("ML-DSA-65", { extractable: true });
+    const previous = await generateKeyPair("ML-DSA-65", { extractable: true });
+    const broker = await generateKeyPair("ML-DSA-65", { extractable: true });
+    const brokerJwk = { ...(await exportJWK(broker.publicKey)), kid: "broker-pq" };
+    const config = buildConfig({
+      signatureAlgorithm: "ML-DSA-65",
+      grantPrivateJwkB64: b64Json({ ...(await exportJWK(auth.privateKey)), kid: "auth-pq" }),
+      brokerReceiptPublicJwksB64: b64Json([
+        { ...(await exportJWK(previous.publicKey)), kid: "broker-old" }, brokerJwk,
+      ]),
+    });
+    expect(() => validatePortableVaultGrantsConfig(configWrapper(config))).not.toThrow();
+    const grantClaims = buildGrantClaims();
+    const grant = await signPortableVaultGrant(config, grantClaims);
+    const verified = await compactVerify(grant, auth.publicKey, { algorithms: ["ML-DSA-65"] });
+    expect(verified.protectedHeader).toEqual({ alg: "ML-DSA-65", kid: "auth-pq", typ: "JWT" });
+    expect(JSON.parse(new TextDecoder().decode(verified.payload))).toEqual(grantClaims);
+
+    const claims = buildReceiptClaims();
+    const receipt = await new CompactSign(new TextEncoder().encode(JSON.stringify(claims)))
+      .setProtectedHeader({ alg: "ML-DSA-65", kid: "broker-pq", typ: "JWT" })
+      .sign(broker.privateKey);
+    await expect(verifyPortableVaultBrokerReceipt(config, receipt, claims.iat)).resolves.toEqual(claims);
+    const legacy = await signReceipt(claims);
+    await expect(verifyPortableVaultBrokerReceipt(config, legacy, claims.iat))
+      .rejects.toThrow(PortableVaultGrantValidationError);
+    await expect(verifyPortableVaultBrokerReceipt(buildConfig(), receipt, claims.iat))
+      .rejects.toThrow(PortableVaultGrantValidationError);
+    const wrongKeyReceipt = await new CompactSign(new TextEncoder().encode(JSON.stringify(claims)))
+      .setProtectedHeader({ alg: "ML-DSA-65", kid: "broker-pq", typ: "JWT" })
+      .sign(previous.privateKey);
+    await expect(verifyPortableVaultBrokerReceipt(config, wrongKeyReceipt, claims.iat))
+      .rejects.toThrow(PortableVaultGrantValidationError);
+
+    for (const invalid of [
+      { ...config, grantPrivateJwkB64: b64Json(authKeys.privateJwk) },
+      { ...config, brokerReceiptPublicJwksB64: b64Json([brokerJwk, brokerJwk]) },
+      { ...config, brokerReceiptPublicJwksB64: b64Json([brokerKeys.publicJwk]) },
+    ]) {
+      expect(() => validatePortableVaultGrantsConfig(configWrapper(invalid)))
+        .toThrow(PortableVaultGrantConfigurationError);
+    }
   });
 });

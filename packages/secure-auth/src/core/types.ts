@@ -92,11 +92,13 @@ export type PortableVaultGrantsEnabledConfig = {
   ttlSeconds?: number;
   /** Base64url-encoded secret of at least 32 bytes for app-scoped opaque subjects. */
   opaqueSubjectKey: string;
-  /** Base64url-encoded JSON ES256 private JWK. Keep this value server-only. */
+  /** Opt in only when this app's broker registration requires the same algorithm. */
+  signatureAlgorithm?: "ES256" | "ML-DSA-65";
+  /** Base64url-encoded private signing JWK for the selected algorithm. Server only. */
   grantPrivateJwkB64: string;
   /** Exact broker issuer accepted for completion receipts. */
   brokerReceiptIssuer: string;
-  /** Base64url-encoded JSON array of active ES256 broker receipt public JWKs. */
+  /** Base64url-encoded JSON array of active broker receipt public JWKs for the selected algorithm. */
   brokerReceiptPublicJwksB64: string;
 };
 
