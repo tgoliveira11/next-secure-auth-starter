@@ -6,6 +6,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Document the opt-in two-step login setting in the consumer demo environment example.
+
 ## [0.14.0] - 2026-12-12
 
 - Add an opt-in ML-DSA-65 signature profile for Portable Vault Broker grants and receipts on current Node 24 LTS or later.
