@@ -210,6 +210,19 @@ describe("portable vault grant crypto", () => {
     expect(first.thumbprint).toHaveLength(43);
   });
 
+  it("commits to the hybrid public key using the broker contract vector", () => {
+    const jwk = {
+      kty: "EC" as const, crv: "P-256" as const,
+      x: "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
+      y: "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU",
+    };
+    const kemPublicKey = "A".repeat(1579);
+    expect(normalizeAndThumbprintEphemeralPublicKey(jwk, kemPublicKey).thumbprint)
+      .toBe("DkaAHDRnCU8-Knx6Gs1GMKn9eCc9kxeaVkRmXpU0EZM");
+    expect(() => normalizeAndThumbprintEphemeralPublicKey(jwk, `${kemPublicKey.slice(0, -1)}B`))
+      .toThrow("Invalid ML-KEM-768 public key");
+  });
+
   it.each([
     null,
     { kty: "RSA", crv: "P-256", x: "x", y: "y" },

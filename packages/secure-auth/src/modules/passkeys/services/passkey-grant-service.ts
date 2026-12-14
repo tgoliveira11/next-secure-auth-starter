@@ -108,7 +108,7 @@ export function createPasskeyGrantService(deps: PasskeyGrantServiceDeps) {
 
       const thumbprint =
         input.action === "unlock"
-          ? normalizeAndThumbprintEphemeralPublicKey(input.ephemeralPublicKeyJwk).thumbprint
+          ? normalizeAndThumbprintEphemeralPublicKey(input.ephemeralPublicKeyJwk, input.mlKemPublicKey).thumbprint
           : null;
       const options = await buildPasskeyAuthenticationOptions({
         rpID,
