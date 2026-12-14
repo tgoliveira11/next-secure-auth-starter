@@ -6,6 +6,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-14
+
 - Bind the optional ML-KEM-768 public key and the P-256 key together in portable vault unlock grants.
 
 ### Changed
