@@ -51,7 +51,6 @@
     "postcss": "$postcss",
     "sharp": "$sharp",
     "nodemailer": "10.6.6",
-    "uuid": "11.1.1",
     "happy-dom": "21.0.4",
     "next": {
       ".": "$next",
