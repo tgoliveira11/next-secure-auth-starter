@@ -6,6 +6,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Upgrade the Secure Auth package and example apps to UUID 14 while retaining the UUID 11 override for NextAuth 4.
+
 ### Fixed
 
 - Document the opt-in two-step login setting in the consumer demo environment example.
