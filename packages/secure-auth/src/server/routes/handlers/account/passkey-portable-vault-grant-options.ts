@@ -16,6 +16,7 @@ const bodySchema = z.discriminatedUnion("action", [
       action: z.literal("unlock"),
       credentialDbId,
       envelopeId,
+      mlKemPublicKey: z.string().regex(/^[A-Za-z0-9_-]{1578}[AEIMQUYcgkosw048]$/).optional(),
       ephemeralPublicKeyJwk: z
       .object({
         kty: z.literal("EC"),

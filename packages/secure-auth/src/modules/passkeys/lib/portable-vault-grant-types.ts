@@ -64,6 +64,7 @@ export type PortableVaultGrantOptionsRequest = PortableVaultGrantOptionsRequestB
         action: "unlock";
         envelopeId: string;
         ephemeralPublicKeyJwk: PortableVaultEphemeralPublicKeyJwk;
+        mlKemPublicKey?: string;
       }
   );
 

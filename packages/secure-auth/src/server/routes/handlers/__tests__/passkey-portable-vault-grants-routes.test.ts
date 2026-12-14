@@ -92,6 +92,24 @@ describe("portable vault grant routes", () => {
     );
   });
 
+  it("forwards the canonical ML-KEM key to the grant service", async () => {
+    const { createPostHandler } = await import("../account/passkey-portable-vault-grant-options.js");
+    const body = {
+      action: "unlock",
+      credentialDbId,
+      envelopeId: "7dd12781-7a93-49bc-87fc-2fc076304ccc",
+      ephemeralPublicKeyJwk: { kty: "EC", crv: "P-256", x: "A".repeat(43), y: "B".repeat(43) },
+      mlKemPublicKey: "A".repeat(1579),
+    };
+    const handler = createPostHandler(services);
+    expect((await handler(post("/api/account/passkeys/portable-vault-grants/options", body))).status)
+      .toBe(200);
+    expect(mocks.getOptions).toHaveBeenCalledWith(expect.anything(), body, expect.anything());
+    expect((await handler(post("/api/account/passkeys/portable-vault-grants/options", {
+      ...body, mlKemPublicKey: `${body.mlKemPublicKey.slice(0, -1)}B`,
+    }))).status).toBe(400);
+  });
+
   it("rejects malformed option requests and sessions without an account-session binding", async () => {
     const { createPostHandler } = await import(
       "../account/passkey-portable-vault-grant-options.js"
