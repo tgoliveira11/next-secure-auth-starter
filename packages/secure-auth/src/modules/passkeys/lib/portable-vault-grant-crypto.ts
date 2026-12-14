@@ -7,6 +7,7 @@ import {
   randomUUID,
 } from "node:crypto";
 import {
+  calculateJwkThumbprint,
   CompactSign,
   compactVerify,
   decodeProtectedHeader,
@@ -200,10 +201,10 @@ export function requirePortableVaultGrantsConfig(
   return broker as unknown as PortableVaultGrantsEnabledConfig;
 }
 
-export function normalizeAndThumbprintEphemeralPublicKey(
+export async function normalizeAndThumbprintEphemeralPublicKey(
   value: PortableVaultEphemeralPublicKeyJwk,
   mlKemPublicKey?: string,
-): { jwk: PortableVaultEphemeralPublicKeyJwk; thumbprint: string } {
+): Promise<{ jwk: PortableVaultEphemeralPublicKeyJwk; thumbprint: string }> {
   if (
     !value ||
     typeof value !== "object" ||
@@ -223,8 +224,8 @@ export function normalizeAndThumbprintEphemeralPublicKey(
   }
 
   // RFC 7638 thumbprint of the canonical public JWK members.
-  const canonical = JSON.stringify({ crv: value.crv, kty: value.kty, x: value.x, y: value.y });
-  let thumbprint = createHash("sha256").update(canonical).digest("base64url");
+  const jwk = { crv: value.crv, kty: value.kty, x: value.x, y: value.y };
+  let thumbprint = await calculateJwkThumbprint(jwk);
   if (mlKemPublicKey !== undefined) {
     if (!/^[A-Za-z0-9_-]{1578}[AEIMQUYcgkosw048]$/.test(mlKemPublicKey)) {
       throw new PortableVaultGrantValidationError("Invalid ML-KEM-768 public key");
@@ -237,7 +238,7 @@ export function normalizeAndThumbprintEphemeralPublicKey(
     thumbprint = createHash("sha256").update(binding).digest("base64url");
   }
   return {
-    jwk: { kty: "EC", crv: "P-256", x: value.x, y: value.y },
+    jwk,
     thumbprint,
   };
 }

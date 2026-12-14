@@ -196,31 +196,31 @@ describe("portable vault grant crypto", () => {
     ).toThrow(PortableVaultGrantConfigurationError);
   });
 
-  it("normalizes and RFC 7638-thumbprints an exact P-256 public JWK", () => {
+  it("normalizes and RFC 7638-thumbprints an exact P-256 public JWK", async () => {
     const jwk = {
       kty: "EC" as const,
       crv: "P-256" as const,
       x: authKeys.publicJwk.x,
       y: authKeys.publicJwk.y,
     };
-    const first = normalizeAndThumbprintEphemeralPublicKey(jwk);
-    const second = normalizeAndThumbprintEphemeralPublicKey({ ...jwk });
+    const first = await normalizeAndThumbprintEphemeralPublicKey(jwk);
+    const second = await normalizeAndThumbprintEphemeralPublicKey({ ...jwk });
     expect(first.jwk).toEqual(jwk);
     expect(first.thumbprint).toBe(second.thumbprint);
     expect(first.thumbprint).toHaveLength(43);
   });
 
-  it("commits to the hybrid public key using the broker contract vector", () => {
+  it("commits to the hybrid public key using the broker contract vector", async () => {
     const jwk = {
       kty: "EC" as const, crv: "P-256" as const,
       x: "axfR8uEsQkf4vOblY6RA8ncDfYEt6zOg9KE5RdiYwpY",
       y: "T-NC4v4af5uO5-tKfA-eFivOM1drMV7Oy7ZAaDe_UfU",
     };
     const kemPublicKey = "A".repeat(1579);
-    expect(normalizeAndThumbprintEphemeralPublicKey(jwk, kemPublicKey).thumbprint)
+    expect((await normalizeAndThumbprintEphemeralPublicKey(jwk, kemPublicKey)).thumbprint)
       .toBe("DkaAHDRnCU8-Knx6Gs1GMKn9eCc9kxeaVkRmXpU0EZM");
-    expect(() => normalizeAndThumbprintEphemeralPublicKey(jwk, `${kemPublicKey.slice(0, -1)}B`))
-      .toThrow("Invalid ML-KEM-768 public key");
+    await expect(normalizeAndThumbprintEphemeralPublicKey(jwk, `${kemPublicKey.slice(0, -1)}B`))
+      .rejects.toThrow("Invalid ML-KEM-768 public key");
   });
 
   it.each([
@@ -230,8 +230,8 @@ describe("portable vault grant crypto", () => {
     { kty: "EC", crv: "P-256", x: "x", y: "y" },
     { kty: "EC", crv: "P-256", x: `${"A".repeat(42)}B`, y: "A".repeat(43) },
     { kty: "EC", crv: "P-256", x: "A".repeat(43), y: "A".repeat(43) },
-  ])("rejects invalid or non-public ephemeral keys %#", (jwk) => {
-    expect(() => normalizeAndThumbprintEphemeralPublicKey(jwk as never)).toThrow(
+  ])("rejects invalid or non-public ephemeral keys %#", async (jwk) => {
+    await expect(normalizeAndThumbprintEphemeralPublicKey(jwk as never)).rejects.toThrow(
       PortableVaultGrantValidationError
     );
   });
