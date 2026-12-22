@@ -583,3 +583,7 @@ export async function POST(request: Request) {
 ## Build artifacts
 
 Published tarball contains: `dist/`, `migrations/`, `styles.css`, `README.md`. No `src/`. Sourcemaps omit embedded `sourcesContent`.
+
+### Personal API keys (unreleased)
+
+Use services.apiKeyService.personal with apiKeys.enabled explicitly true. The consumer supplies a server constant audience/scope policy and a database transaction from the configured database. issue, list, revoke and lock require a session-derived owner. Never trust a caller-supplied owner. Rotation revokes and issues in one transaction. verify returns a reference only. Call lock in the consuming transaction to serialize against revocation and verify active membership. Keys expire after 90 days. The sp_ namespace is excluded from generic bearer authentication. Existing api_keys storage is reused. A deleted creator leaves a permanently unusable key. No new public route or global state is registered. Consumers must require complete sessions, CSRF protection and rate limiting for management, deliver secrets only to trusted clients, and record audit events without credentials.
