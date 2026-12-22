@@ -6,8 +6,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-- Add owner-bound personal API keys with transaction-time authorization and separate bearer namespace.
+## [0.16.0] - 2026-12-22
 
+- Add owner-bound personal API keys with transaction-time authorization and separate bearer namespace.
 
 ## [0.15.0] - 2026-12-14
 
