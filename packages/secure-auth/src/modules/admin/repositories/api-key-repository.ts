@@ -1,4 +1,4 @@
-import { eq, and, isNull, like } from "drizzle-orm";
+import { eq, and, isNull } from "drizzle-orm";
 import type { DbClient } from "@/lib/db/types";
 import { apiKeys } from "@/lib/db/schema";
 
@@ -32,7 +32,7 @@ export function createApiKeyRepository(db: DbClient) {
       return db
         .select()
         .from(apiKeys)
-        .where(and(like(apiKeys.keyPrefix, `${prefix}%`), isNull(apiKeys.revokedAt)));
+        .where(and(eq(apiKeys.keyPrefix, prefix), isNull(apiKeys.revokedAt)));
     },
 
     async findById(id: string): Promise<ApiKey | null> {

@@ -1,3 +1,4 @@
+import { personalKeys } from "./personal-keys";
 import bcrypt from "bcryptjs";
 import { randomBytes } from "node:crypto";
 import type { SecureAuthConfig } from "@/core/types";
@@ -50,7 +51,7 @@ export function createApiKeyService({ config, apiKeyRepository }: ApiKeyServiceD
   }
 
   async function validateKey(rawKey: string): Promise<ApiKeyPrincipal | null> {
-    if (!rawKey || rawKey.length < 8) return null;
+    if (!rawKey || rawKey.length < 8 || !rawKey.startsWith("sa_")) return null;
     const prefix = rawKey.slice(0, 8);
     const candidates = await apiKeyRepository.findByPrefix(prefix);
 
@@ -78,10 +79,10 @@ export function createApiKeyService({ config, apiKeyRepository }: ApiKeyServiceD
 
   async function listKeys(): Promise<Omit<ApiKey, "keyHash">[]> {
     const keys = await apiKeyRepository.listAll();
-    return keys.map(({ keyHash: _, ...rest }) => rest);
+    return keys.filter(k => k.keyPrefix.startsWith("sa_")).map(({ keyHash: _, ...rest }) => rest);
   }
 
-  return { isEnabled, createKey, validateKey, revokeKey, listKeys };
+  return { personal: personalKeys(isEnabled), isEnabled, createKey, validateKey, revokeKey, listKeys };
 }
 
 export type ApiKeyService = ReturnType<typeof createApiKeyService>;
