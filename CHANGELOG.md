@@ -8,7 +8,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- Start the six-second passkey choice window when a saved email is detected. Defer extension submits, including late item selection, and preserve explicit Continue and passkey intent.
+- Start the six-second passkey choice window when a saved email is detected. Defer extension submits, including late item selection, and preserve explicit Continue and passkey intent. Prevent duplicate MFA submissions while navigating after a credentials or OAuth challenge.
 
 ## [0.16.1] - 2026-12-23
 
