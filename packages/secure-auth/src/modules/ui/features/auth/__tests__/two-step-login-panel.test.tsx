@@ -82,6 +82,7 @@ describe("TwoStepLoginPanel", () => {
       email.value = "qa@example.invalid";
       const submit = vi.spyOn(email.form!, "requestSubmit").mockImplementation(() => {});
       fireEvent[event](screen.getByRole("button", { name: /passkey/i }));
+      expect(fireEvent.submit(email.form!)).toBe(false);
       vi.advanceTimersByTime(10000);
       expect(submit).not.toHaveBeenCalled();
       expect(email.value).toBe("qa@example.invalid");

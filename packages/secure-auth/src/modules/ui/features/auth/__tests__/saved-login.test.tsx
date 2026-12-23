@@ -38,16 +38,20 @@ describe("saved login test harness", () => {
   it("submits one complete initial fill", () => {
     const { fill, submit } = setup();
     fill();
-    vi.advanceTimersByTime(6000);
+    vi.advanceTimersByTime(6100);
     expect(submit).toHaveBeenCalledTimes(1);
   });
 
-  it("does not repeat an extension submit", () => {
+  it("delays extension submits from the fill and advances only once", () => {
     const { form, fill, submit } = setup();
+    vi.advanceTimersByTime(12000);
     fill();
-    fireEvent.submit(form);
-    vi.advanceTimersByTime(7000);
+    expect(fireEvent.submit(form)).toBe(false);
+    vi.advanceTimersByTime(5900);
+    expect(fireEvent.submit(form)).toBe(false);
     expect(submit).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(7000);
+    expect(submit).toHaveBeenCalledTimes(1);
   });
 
   it("does not retry an error page", () => {

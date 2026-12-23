@@ -64,7 +64,7 @@ export function TwoStepLoginPanel({
     autoSubmitSavedLogin && initialPasswordStep ? "password" : "email"
   );
   const [manual, setManual] = useState(false);
-  const formRef = useSavedLogin(autoSubmitSavedLogin && !manual && !captcha.required, step);
+  const formRef = useSavedLogin(autoSubmitSavedLogin && !captcha.required, step, manual);
   const [email, setEmail] = useState("");
   const resolvedContinueLabel = useUiMessage(continueLabel, "loginContinueLabel", "Continue");
   const changeEmailLabel = useUiMessage(
