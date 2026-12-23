@@ -36,18 +36,37 @@ export function TwoFactorLoginForm({
   const message = errorCode ? TWO_FACTOR_ERROR_MESSAGES[errorCode] : undefined;
 
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), [errorCode, formAction, mode]);
+  const submitted = useRef(false);
+  useEffect(() => {
+    const reset = () => { submitted.current = false; };
+    reset();
+    window.addEventListener("pageshow", reset);
+    return () => {
+      clearTimeout(timer.current);
+      window.removeEventListener("pageshow", reset);
+    };
+  }, [errorCode, formAction, mode]);
+
+  function submitOnce(event: FormEvent<HTMLFormElement>) {
+    clearTimeout(timer.current);
+    if (event.defaultPrevented) return;
+    if (submitted.current) {
+      event.preventDefault();
+      return;
+    }
+    submitted.current = true;
+  }
 
   function scheduleVerification(event: FormEvent<HTMLFormElement>) {
     clearTimeout(timer.current);
     const form = event.currentTarget;
     const input = event.target;
-    if (errorCode || !(input instanceof HTMLInputElement) || input.name !== "code") return;
+    if (submitted.current || errorCode || !(input instanceof HTMLInputElement) || input.name !== "code") return;
     if (!/^[0-9]{6}$/.test(input.value)) return;
 
     // Give the extension's own submit event priority. Never retry an error page.
     timer.current = setTimeout(() => {
-      if (!form.isConnected || form.querySelector("details[open]")) return;
+      if (submitted.current || !form.isConnected || form.querySelector("details[open]")) return;
       const fields = new FormData(form);
       if (!fields.get("backupCode") && /^[0-9]{6}$/.test(input.value)) {
         form.requestSubmit();
@@ -63,7 +82,7 @@ export function TwoFactorLoginForm({
       autoComplete="on"
       onInput={scheduleVerification}
       onChange={scheduleVerification}
-      onSubmit={() => clearTimeout(timer.current)}
+      onSubmitCapture={submitOnce}
     >
       <input type="hidden" name="mode" value={mode} />
       <TwoFactorOtpFields usernameEmail={usernameEmail} />

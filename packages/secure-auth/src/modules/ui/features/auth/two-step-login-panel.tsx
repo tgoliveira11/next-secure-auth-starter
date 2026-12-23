@@ -39,7 +39,7 @@ export type TwoStepLoginPanelProps = {
 };
 
 /**
- * In autofill mode offer passkeys before advancing to the password document.
+ * In autofill mode keep passkeys available on both documents.
  *
  * The step transition is client-side by design: asking the server whether an email exists
  * before authentication would turn the login page into a user-enumeration oracle. The
@@ -64,7 +64,7 @@ export function TwoStepLoginPanel({
     autoSubmitSavedLogin && initialPasswordStep ? "password" : "email"
   );
   const [manual, setManual] = useState(false);
-  const formRef = useSavedLogin(autoSubmitSavedLogin && !manual && !captcha.required, step);
+  const formRef = useSavedLogin(autoSubmitSavedLogin && !captcha.required, step, manual);
   const [email, setEmail] = useState("");
   const resolvedContinueLabel = useUiMessage(continueLabel, "loginContinueLabel", "Continue");
   const changeEmailLabel = useUiMessage(
@@ -212,7 +212,7 @@ export function TwoStepLoginPanel({
         </button>
       </form>
 
-      {(autoSubmitSavedLogin ? !onPasswordStep : onPasswordStep) && (
+      {(autoSubmitSavedLogin || onPasswordStep) && (
         <LoginPasskeySection
           appSlug={appSlug}
           afterLoginPath={afterLoginPath}
