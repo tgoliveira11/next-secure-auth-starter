@@ -63,13 +63,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.log((await lookupVersion(version)) ? "true" : "false");
   } else if (mode === "verify") {
     const artifact = await readFile(path);
-    for (let attempt = 1; attempt <= 12; attempt++) {
+    const attempts = 91; // Allow 15 minutes for CDN propagation. Only retry explicit 404s.
+    for (let attempt = 1; attempt <= attempts; attempt++) {
       if (await verifyVersion(version, artifact)) {
         console.log(`Verified public npm tarball integrity for ${name}@${version}`);
         break;
       }
-      if (attempt === 12) throw new Error(`npm has not exposed ${name}@${version} and its tarball`);
-      console.log(`Waiting for npm distribution (attempt ${attempt}/12)`);
+      if (attempt === attempts) throw new Error(`npm has not exposed ${name}@${version} and its tarball`);
+      console.log(`Waiting for npm distribution (attempt ${attempt}/${attempts})`);
       await new Promise((resolve) => setTimeout(resolve, 10_000));
     }
   } else {

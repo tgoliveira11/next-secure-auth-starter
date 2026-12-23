@@ -125,3 +125,10 @@ bundle, or CJS bundle disagrees.
 - Run `npm publish`
 - Dispatch `publish-secure-auth.yml`
 - Push release metadata commits directly to `main`
+
+
+## Mandatory Code Scanning gate
+
+Wait for CodeQL on the exact main commit before dispatching. Every publication, including recovery, requires the current main tip, a successful analysis without errors or warnings and zero open GitHub Code Scanning alerts across severities and tools. A missing analysis, missing permission, timeout or invalid API response blocks the workflow. The job uses read-only security-events access and repeats the check before npm publication, tag creation and GitHub Release creation.
+
+Investigate findings before rerunning. Document evidence for any confirmed false positive. The public npm check allows fifteen minutes of propagation for HTTP 404 responses. Integrity mismatches still fail immediately.

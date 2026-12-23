@@ -18,9 +18,14 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - name: Require feature/, fix/, docs/, or chore/ prefix
+      - name: Check branch naming convention
+        env:
+          BRANCH: ${{ github.head_ref }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
-          BRANCH="${{ github.head_ref }}"
+          if [[ "$AUTHOR" == 'dependabot[bot]' && "$BRANCH" == dependabot/* ]]; then
+            exit 0
+          fi
           case "$BRANCH" in
             feature/*|fix/*|docs/*|chore/*)
               echo "Branch name OK: $BRANCH"
