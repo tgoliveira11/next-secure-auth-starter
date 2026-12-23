@@ -6,6 +6,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.16.4] - 2026-12-23
+
 ### Fixed
 
 - Detect silent authenticator autofill for ten seconds on identified credentials and OAuth challenges. Pause automatic verification in hidden tabs and allow backup codes even after partial OTP entry.
