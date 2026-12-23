@@ -1,3 +1,4 @@
+import { useCallback, useState } from "react";
 import { FormField } from "../../primitives/form-field.js";
 import { Input } from "../../primitives/input.js";
 
@@ -7,6 +8,11 @@ export type TwoFactorOtpFieldsProps = {
 };
 
 export function TwoFactorOtpFields({ usernameEmail }: TwoFactorOtpFieldsProps) {
+  const [backup, setBackup] = useState<boolean | undefined>(undefined);
+  // Keep both methods available before hydration, including with JS disabled.
+  const initialize = useCallback((node: HTMLDetailsElement | null) => {
+    if (node) setBackup(node.open);
+  }, []);
   return (
     <>
       {usernameEmail ? (
@@ -25,14 +31,15 @@ export function TwoFactorOtpFields({ usernameEmail }: TwoFactorOtpFieldsProps) {
           autoComplete="one-time-code"
           maxLength={6}
           pattern="[0-9]{6}"
+          required={backup === false} disabled={backup === true}
           autoFocus
         />
       </FormField>
 
-      <details>
+      <details ref={initialize} onToggle={event => setBackup(event.currentTarget.open)}>
         <summary className="cursor-pointer text-sm">Use a backup code</summary>
         <FormField id="login-2fa-backup" label="Backup code">
-          <Input id="login-2fa-backup" name="backupCode" autoComplete="off" />
+          <Input id="login-2fa-backup" required={backup === true} disabled={backup === false} name="backupCode" autoComplete="off" />
         </FormField>
       </details>
     </>

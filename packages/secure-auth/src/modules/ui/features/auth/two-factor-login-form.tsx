@@ -35,15 +35,17 @@ export function TwoFactorLoginForm({
 }: TwoFactorLoginFormProps) {
   const message = errorCode ? TWO_FACTOR_ERROR_MESSAGES[errorCode] : undefined;
 
+  const formRef = useRef<HTMLFormElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const submitted = useRef(false);
   useEffect(() => {
-    const reset = () => { submitted.current = false; };
+    const reset = () => { submitted.current = false; timer.current = undefined; };
     reset();
-    window.addEventListener("pageshow", reset);
+    const restore = (event: PageTransitionEvent) => { if (event.persisted) reset(); };
+    window.addEventListener("pageshow", restore);
     return () => {
       clearTimeout(timer.current);
-      window.removeEventListener("pageshow", reset);
+      window.removeEventListener("pageshow", restore);
     };
   }, [errorCode, formAction, mode]);
 
@@ -57,25 +59,31 @@ export function TwoFactorLoginForm({
     submitted.current = true;
   }
 
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form || !usernameEmail || errorCode) return;
+    const expires = Date.now() + 10_000;
+    const poll = setInterval(() => {
+      if (submitted.current || Date.now() >= expires) {
+        clearInterval(poll);
+        return;
+      }
+      if (timer.current === undefined) schedule(form, submitted, timer);
+    }, 100);
+    return () => clearInterval(poll);
+  }, [usernameEmail, errorCode, formAction, mode]);
+
   function scheduleVerification(event: FormEvent<HTMLFormElement>) {
     clearTimeout(timer.current);
-    const form = event.currentTarget;
-    const input = event.target;
-    if (submitted.current || errorCode || !(input instanceof HTMLInputElement) || input.name !== "code") return;
-    if (!/^[0-9]{6}$/.test(input.value)) return;
-
-    // Give the extension's own submit event priority. Never retry an error page.
-    timer.current = setTimeout(() => {
-      if (submitted.current || !form.isConnected || form.querySelector("details[open]")) return;
-      const fields = new FormData(form);
-      if (!fields.get("backupCode") && /^[0-9]{6}$/.test(input.value)) {
-        form.requestSubmit();
-      }
-    }, 200);
+    timer.current = undefined;
+    if (!errorCode && event.target instanceof HTMLInputElement && event.target.name === "code") {
+      schedule(event.currentTarget, submitted, timer);
+    }
   }
 
   return (
     <form
+      ref={formRef}
       action={formAction}
       method="post"
       className="relative space-y-4"
@@ -104,4 +112,23 @@ export function TwoFactorLoginForm({
       </p>
     </form>
   );
+}
+
+function schedule(
+  form: HTMLFormElement,
+  submitted: { current: boolean },
+  timer: { current: ReturnType<typeof setTimeout> | undefined }
+) {
+  const ready = () => {
+    const code = form.querySelector<HTMLInputElement>('input[name="code"]');
+    return !submitted.current && !document.hidden && form.isConnected &&
+      !form.querySelector("details[open]") && !form.querySelector<HTMLInputElement>('input[name="backupCode"]:enabled')?.value && code && !code.disabled &&
+      /^[0-9]{6}$/.test(code.value);
+  };
+  if (!ready()) return;
+  // Let the password manager submit first, including after a silent fill.
+  timer.current = setTimeout(() => {
+    timer.current = undefined;
+    if (ready()) form.requestSubmit();
+  }, 200);
 }
