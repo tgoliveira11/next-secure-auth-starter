@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { signOutAccount } from "@/lib/sign-out-account";
 import { useEffect, useId, useState } from "react";
@@ -19,7 +19,6 @@ const navLinks = [
 
 export function Nav() {
   const { data: session, status } = useSession();
-  const router = useRouter();
   const pathname = usePathname();
   const menuId = useId();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -39,7 +38,8 @@ export function Nav() {
 
   async function handleSignOut() {
     await signOutAccount();
-    router.push("/");
+    // Leave the protected document before its session guard redirects back to autofill.
+    window.location.replace("/");
   }
 
   function isActive(href: string): boolean {

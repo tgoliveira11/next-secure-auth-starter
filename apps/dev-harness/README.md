@@ -50,3 +50,5 @@ callback redirects to MFA, the first HTML contains the account and OTP
 field, and the session is upgraded only after the TOTP is verified. Check
 that the browser reaches the dashboard without manual OTP entry. Remove
 the simulated provider before reusing the application.
+
+After signing out, verify the public home page remains visible for at least 16 seconds, beyond both autofill windows. There should be no new credential submission.
