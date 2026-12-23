@@ -85,6 +85,8 @@ regenerated codes use HMAC.
 
 During registration and password change, the package can check passwords against the [Have I Been Pwned](https://haveibeenpwned.com/) k-anonymity API (`passwordPolicy.checkBreachedPasswords`, default `true`).
 
+The [Pwned Passwords range API](https://haveibeenpwned.com/API/v3#PwnedPasswords) uses SHA-1 solely as an interoperability requirement. The suffix is compared in memory and the digest is never stored as a credential. New stored passwords use Argon2id.
+
 Only the first five characters of the SHA-1 hash of the password are sent to HIBP; the full password never leaves your server. If the HIBP request fails or times out (3 seconds), registration or password change proceeds without blocking (fail-open by design). Set `checkBreachedPasswords: false` for air-gapped or offline environments.
 
 ---

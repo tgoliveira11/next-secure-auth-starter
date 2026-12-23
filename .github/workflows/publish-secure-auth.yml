@@ -14,6 +14,7 @@ concurrency:
 
 permissions:
   contents: write
+  security-events: read
   id-token: write
 
 jobs:
@@ -35,6 +36,11 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org/
           package-manager-cache: false
+
+      - name: Require zero open Code Scanning alerts before preflight
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/require-clean-code-scanning.mjs
 
       - name: Install immutable dependencies
         run: npm ci
@@ -102,6 +108,11 @@ jobs:
             echo "tag_exists=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Require zero open Code Scanning alerts before npm publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/require-clean-code-scanning.mjs
+
       - name: Publish the validated tarball to npmjs
         if: steps.registry.outputs.published == 'false'
         env:
@@ -115,6 +126,11 @@ jobs:
           RELEASE_TARBALL: ${{ steps.pack.outputs.tarball }}
         run: node scripts/verify-npm-release.mjs verify "$RELEASE_VERSION" "$RELEASE_TARBALL"
 
+      - name: Require zero open Code Scanning alerts before tag creation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/require-clean-code-scanning.mjs
+
       - name: Create and push the release tag
         if: steps.state.outputs.tag_exists == 'false'
         env:
@@ -126,6 +142,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -a "secure-auth-v${RELEASE_VERSION}" -m "Release ${RELEASE_VERSION}"
           git push origin "secure-auth-v${RELEASE_VERSION}"
+
+      - name: Require zero open Code Scanning alerts before GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/require-clean-code-scanning.mjs
 
       - name: Create GitHub release notes
         env:

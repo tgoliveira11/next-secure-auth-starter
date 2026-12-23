@@ -34,7 +34,11 @@ describe("hibp checker", () => {
     await expect(checkPasswordBreached(password, enabledConfig)).resolves.toBe(true);
     expect(fetchMock).toHaveBeenCalledWith(
       `https://api.pwnedpasswords.com/range/${hash.slice(0, 5)}`,
-      expect.objectContaining({ signal: expect.any(AbortSignal) })
+      {
+        signal: expect.any(AbortSignal),
+        redirect: "error",
+        headers: { "Add-Padding": "true" },
+      }
     );
   });
 
