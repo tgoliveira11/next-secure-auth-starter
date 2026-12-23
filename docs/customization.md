@@ -95,7 +95,7 @@ the server using the login page search parameters. This offers passkeys on
 the first screen and loads a fresh document for password autofill. Only the
 email draft is stored in session storage. The initial autofill window lasts
 nine seconds. The email step waits six seconds from detection of a valid saved email.
-The password screen also offers passkey sign-in. Pointing at
+The password screen starts its own six-second passkey choice window once both fields are valid. Pointing at
 the passkey button, focusing it or starting sign-in cancels automatic advancement.
 After a passkey challenge, MFA opens in a new document. For OAuth, supply
 the pending NextAuth session to SessionProvider on the server so the initial

@@ -48,6 +48,7 @@ describe("starter layout components", () => {
       data: { user: { email: "user@example.com" } },
       status: "authenticated",
     });
+    using replace = vi.spyOn(window.location, "replace").mockImplementation(() => {});
     signOutAccount.mockResolvedValue(undefined);
 
     render(<Nav />);
@@ -61,7 +62,8 @@ describe("starter layout components", () => {
     fireEvent.click(screen.getAllByRole("button", { name: /sign out/i })[0]!);
     await waitFor(() => {
       expect(signOutAccount).toHaveBeenCalled();
-      expect(push).toHaveBeenCalledWith("/");
+      expect(replace).toHaveBeenCalledWith("/");
+      expect(push).not.toHaveBeenCalled();
     });
   });
 

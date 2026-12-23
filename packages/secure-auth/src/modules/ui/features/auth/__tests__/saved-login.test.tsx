@@ -3,11 +3,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render } from "@testing-library/react";
 import { useSavedLogin } from "../use-saved-login.js";
 
-function setup(path = "/login") {
+function setup(path = "/login", field: "email" | "password" = "email") {
   vi.useFakeTimers();
   window.history.replaceState({}, "", path);
-  function TestForm() {
-    const saved = useSavedLogin(true, "email");
+  function TestForm({ manual = false }) {
+    const saved = useSavedLogin(true, field, manual);
     return (
       <form ref={saved} id="login-credentials-form" action="/login" method="post">
         <input name="email" type="email" autoComplete="username" required />
@@ -16,7 +16,7 @@ function setup(path = "/login") {
       </form>
     );
   }
-  const { container } = render(<TestForm />);
+  const { container, rerender } = render(<TestForm />);
   const form = container.querySelector("form")!;
   const submit = vi.spyOn(form, "requestSubmit").mockImplementation(() => {});
   const [email, password] = Array.from(container.querySelectorAll("input"));
@@ -24,7 +24,7 @@ function setup(path = "/login") {
     email!.value = "qa@example.invalid";
     password!.value = "fixture-only";
   }
-  return { form, fill, submit };
+  return { form, fill, submit, password: password!, choosePasskey: () => rerender(<TestForm manual />) };
 }
 
 describe("saved login test harness", () => {
@@ -52,6 +52,32 @@ describe("saved login test harness", () => {
     expect(submit).not.toHaveBeenCalled();
     vi.advanceTimersByTime(7000);
     expect(submit).toHaveBeenCalledTimes(1);
+  });
+
+  it("waits six seconds from a valid password fill, including extension submits", () => {
+    const { form, fill, password, submit } = setup("/login?step=password", "password");
+    fill();
+    password.value = "";
+    vi.advanceTimersByTime(7600);
+    expect(submit).not.toHaveBeenCalled();
+    fill();
+    expect(fireEvent.submit(form)).toBe(false);
+    vi.advanceTimersByTime(5900);
+    expect(fireEvent.submit(form)).toBe(false);
+    expect(submit).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(8100);
+    expect(submit).toHaveBeenCalledTimes(1);
+  });
+
+  it("cancels the password timer and blocks late submits on passkey intent", () => {
+    const { form, fill, submit, choosePasskey } = setup("/login?step=password", "password");
+    fill();
+    vi.advanceTimersByTime(5000);
+    expect(submit).not.toHaveBeenCalled();
+    choosePasskey();
+    expect(fireEvent.submit(form)).toBe(false);
+    vi.advanceTimersByTime(12000);
+    expect(submit).not.toHaveBeenCalled();
   });
 
   it("does not retry an error page", () => {

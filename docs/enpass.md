@@ -17,7 +17,7 @@ Use the [harness](../apps/dev-harness) as the integration example. Keep the exis
 
 Resolve searchParams on the server. Render each stage in the initial HTML. Enpass missed fields introduced only after hydration. Initialize SessionProvider with null for a guest or the safe pending session for OAuth MFA. Keep provider tokens server-side. For a credentials challenge, pass the result of `await getLoginTwoFactorInitialUsernameEmail(secureAuth.getServices)` from the server as initialUsernameEmail. Import the helper from `@tgoliveira/secure-auth/next`. Use the pending session email for OAuth.
 
-The first screen offers email and passkey together. Detection of a valid saved email starts a six-second window. A late extension submission does not skip that choice. Explicit Continue still advances immediately. The password document also offers passkey sign-in. Hovering, focusing or choosing passkey cancels automatic advancement. Avoid generic keydown guards because autofill can generate synthetic events. The component reads FormData and carries only the email through sessionStorage to a new document at `?step=password`. Keep passwords and codes out of URLs and storage.
+The first screen offers email and passkey together. Detection of a valid saved email starts a six-second window. A late extension submission does not skip that choice. Explicit Continue still advances immediately. After the password and email are both valid on the second screen, a new six-second window starts. The extension cannot submit early. An explicit Sign in still works immediately. Hovering, focusing or choosing passkey cancels automatic advancement. Avoid generic keydown guards because autofill can generate synthetic events. The component reads FormData and carries only the email through sessionStorage to a new document at `?step=password`. Keep passwords and codes out of URLs and storage.
 
 ## What changed in LiqSense
 
@@ -44,6 +44,7 @@ Use separate fictional accounts on distinct test hosts. Unlock the test vault an
 | --- | --- |
 | Saved credentials | Email, password and TOTP advance in separate documents. One MFA verification reaches the protected page. |
 | Passkey after autofill | Hover or focus within six seconds, wait eight seconds and confirm the choice remains available. Select and confirm in Enpass. No password POST. Complete pending MFA automatically. |
+| Passkey on the password screen | After Continue, confirm the password is filled. Move directly to the passkey without clicking or focusing the password field. Hover for eight seconds, then choose it. Expect zero password POSTs and one MFA. Repeat after reselecting the saved item. |
 | OAuth callback | Simulate only the provider identity. Exercise the actual callback, pending session, real TOTP verification and protected destination. |
 | Negative controls | Reject invalid OTP without a loop. Recovery mode and CAPTCHA retain their normal controls. A pending session cannot access protected data. |
 
