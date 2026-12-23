@@ -13,6 +13,14 @@ Living inventory of what the package exposes today. Update this file when export
 | **opt-in** | Shipped but disabled by default (`config.*.enabled`) |
 | **planned** | Documented roadmap, not yet in package |
 
+## Password-manager support
+
+The opt-in [email-first autofill flow](customization.md#password-managers-and-two-factor-login)
+uses `LoginPage` with `twoStep`, `autoSubmitSavedLogin` and `initialPasswordStep`.
+It offers passkey selection on the email screen and a separate document for
+MFA. The [Firefox acceptance checks](../apps/dev-harness/README.md) cover
+Enpass with password, passkey and simulated OAuth sign-in.
+
 ## Published npm entry points
 
 | Export | Status | Purpose |

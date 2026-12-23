@@ -1,5 +1,6 @@
 "use client";
 
+import { useSavedLogin } from "./use-saved-login.js";
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { OAuthSignInError } from "./oauth-sign-in-error.js";
 import { LoginCredentialsError } from "./login-credentials-error.js";
@@ -25,6 +26,8 @@ export type TwoStepLoginStep = "email" | "password";
 
 export type TwoStepLoginPanelProps = {
   appSlug: string;
+  initialPasswordStep?: boolean;
+  autoSubmitSavedLogin?: boolean;
   loginAction?: string;
   forgotPasswordPath?: string;
   forgotPasswordLinkLabel?: string;
@@ -36,7 +39,7 @@ export type TwoStepLoginPanelProps = {
 };
 
 /**
- * Reveals password and passkey sign-in only after the account email is entered.
+ * In autofill mode offer passkeys before advancing to the password document.
  *
  * The step transition is client-side by design: asking the server whether an email exists
  * before authentication would turn the login page into a user-enumeration oracle. The
@@ -45,6 +48,8 @@ export type TwoStepLoginPanelProps = {
  */
 export function TwoStepLoginPanel({
   appSlug,
+  initialPasswordStep = false,
+  autoSubmitSavedLogin = false,
   loginAction = "/login",
   forgotPasswordPath = "/forgot-password",
   forgotPasswordLinkLabel,
@@ -55,7 +60,11 @@ export function TwoStepLoginPanel({
   passkeyLoginHooks,
 }: TwoStepLoginPanelProps) {
   const captcha = useCaptchaForPage("login");
-  const [step, setStep] = useState<TwoStepLoginStep>("email");
+  const [step, setStep] = useState<TwoStepLoginStep>(
+    autoSubmitSavedLogin && initialPasswordStep ? "password" : "email"
+  );
+  const [manual, setManual] = useState(false);
+  const formRef = useSavedLogin(autoSubmitSavedLogin && !manual && !captcha.required, step);
   const [email, setEmail] = useState("");
   const resolvedContinueLabel = useUiMessage(continueLabel, "loginContinueLabel", "Continue");
   const changeEmailLabel = useUiMessage(
@@ -76,28 +85,52 @@ export function TwoStepLoginPanel({
   useEffect(() => {
     if (typeof window === "undefined") return;
     const hasError = new URLSearchParams(window.location.search).has("error");
-    if (!hasError) return;
-    const draft = window.sessionStorage.getItem(draftKey);
-    if (!draft) return;
+    if (!hasError && !(autoSubmitSavedLogin && initialPasswordStep)) return;
+    let draft;
+    try {
+      draft = window.sessionStorage.getItem(draftKey);
+    } catch {
+      setManual(true);
+    }
+    if (!draft) {
+      setStep("email");
+      return;
+    }
     setEmail(draft);
     setStep("password");
-  }, [draftKey]);
+  }, [draftKey, autoSubmitSavedLogin, initialPasswordStep]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     if (step === "password") return;
+    // Extensions can update the DOM without firing React's change handler.
+    const fields = new FormData(event.currentTarget);
+    const trimmed = String(fields.get("email") ?? "").trim();
     event.preventDefault();
-    const trimmed = email.trim();
     if (!trimmed) return;
     setEmail(trimmed);
     try {
       window.sessionStorage.setItem(draftKey, trimmed);
+      if (autoSubmitSavedLogin && !captcha.required) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("step", "password");
+        window.location.replace(url);
+        return;
+      }
     } catch {
       // Private-mode storage failures must not block sign-in.
     }
     setStep("password");
   }
 
+  function choosePasskey() {
+    // Preserve fills made without change events across the state update.
+    const input = formRef.current?.elements.namedItem("email");
+    if (input instanceof HTMLInputElement) setEmail(input.value);
+    setManual(true);
+  }
+
   function backToEmailStep() {
+    setManual(true);
     const passwordInput = document.getElementById(
       LOGIN_PASSWORD_FIELD_ID
     ) as HTMLInputElement | null;
@@ -115,6 +148,7 @@ export function TwoStepLoginPanel({
   return (
     <>
       <form
+        ref={formRef}
         id={LOGIN_FORM_ID}
         action={loginAction}
         method="post"
@@ -178,7 +212,7 @@ export function TwoStepLoginPanel({
         </button>
       </form>
 
-      {onPasswordStep ? (
+      {(autoSubmitSavedLogin ? !onPasswordStep : onPasswordStep) && (
         <LoginPasskeySection
           appSlug={appSlug}
           afterLoginPath={afterLoginPath}
@@ -186,9 +220,12 @@ export function TwoStepLoginPanel({
           loginTwoFactorPath={loginTwoFactorPath}
           hooks={passkeyLoginHooks}
           showSocialSignIn={false}
-          emailKnown
+          emailKnown={onPasswordStep}
+          loadTwoFactorDocument={autoSubmitSavedLogin}
+          onPasskeyIntent={autoSubmitSavedLogin ? choosePasskey : undefined}
         />
-      ) : (
+      )}
+      {!onPasswordStep && (
         <>
           <MagicLinkSignInSection />
           <SocialSignIn afterLoginPath={afterLoginPath} />

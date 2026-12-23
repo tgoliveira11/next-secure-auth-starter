@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef, type FormEvent } from "react";
 import Link from "next/link";
 import { TwoFactorOtpFields } from "./two-factor-otp-fields.js";
 import { cn } from "@tgoliveira/secure-auth/client";
@@ -32,8 +35,36 @@ export function TwoFactorLoginForm({
 }: TwoFactorLoginFormProps) {
   const message = errorCode ? TWO_FACTOR_ERROR_MESSAGES[errorCode] : undefined;
 
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), [errorCode, formAction, mode]);
+
+  function scheduleVerification(event: FormEvent<HTMLFormElement>) {
+    clearTimeout(timer.current);
+    const form = event.currentTarget;
+    const input = event.target;
+    if (errorCode || !(input instanceof HTMLInputElement) || input.name !== "code") return;
+    if (!/^[0-9]{6}$/.test(input.value)) return;
+
+    // Give the extension's own submit event priority. Never retry an error page.
+    timer.current = setTimeout(() => {
+      if (!form.isConnected || form.querySelector("details[open]")) return;
+      const fields = new FormData(form);
+      if (!fields.get("backupCode") && /^[0-9]{6}$/.test(input.value)) {
+        form.requestSubmit();
+      }
+    }, 200);
+  }
+
   return (
-    <form action={formAction} method="post" className="relative space-y-4" autoComplete="on">
+    <form
+      action={formAction}
+      method="post"
+      className="relative space-y-4"
+      autoComplete="on"
+      onInput={scheduleVerification}
+      onChange={scheduleVerification}
+      onSubmit={() => clearTimeout(timer.current)}
+    >
       <input type="hidden" name="mode" value={mode} />
       <TwoFactorOtpFields usernameEmail={usernameEmail} />
 
