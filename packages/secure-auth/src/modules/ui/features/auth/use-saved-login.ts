@@ -48,7 +48,7 @@ export function useSavedLogin(enabled: boolean, field: "email" | "password", man
       timeout = setTimeout(pause, 9000);
     }
     if (!manual) watch();
-    if (field === "email") {
+    if (field === "email" || manual) {
       // requestSubmit() can produce a trusted submit. Check the activating click instead.
       form.addEventListener("click", event => {
         const button = event.target instanceof Element && event.target.closest("button");

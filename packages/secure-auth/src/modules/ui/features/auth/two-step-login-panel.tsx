@@ -39,7 +39,7 @@ export type TwoStepLoginPanelProps = {
 };
 
 /**
- * In autofill mode offer passkeys before advancing to the password document.
+ * In autofill mode keep passkeys available on both documents.
  *
  * The step transition is client-side by design: asking the server whether an email exists
  * before authentication would turn the login page into a user-enumeration oracle. The
@@ -212,7 +212,7 @@ export function TwoStepLoginPanel({
         </button>
       </form>
 
-      {(autoSubmitSavedLogin ? !onPasswordStep : onPasswordStep) && (
+      {(autoSubmitSavedLogin || onPasswordStep) && (
         <LoginPasskeySection
           appSlug={appSlug}
           afterLoginPath={afterLoginPath}

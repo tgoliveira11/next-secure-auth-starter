@@ -92,6 +92,29 @@ describe("TwoStepLoginPanel", () => {
     }
   });
 
+  it.each(["pointerEnter", "focus"] as const)("keeps passkey available on the password document and honors %s", event => {
+    vi.useFakeTimers();
+    try {
+      window.sessionStorage.setItem("secure-auth:test-app:login-email-draft", "qa@example.invalid");
+      render(
+        <SecureAuthUIProvider config={buildUiConfig()}>
+          <TwoStepLoginPanel appSlug="test-app" autoSubmitSavedLogin initialPasswordStep />
+        </SecureAuthUIProvider>
+      );
+      const password = screen.getByLabelText("Password") as HTMLInputElement;
+      const submit = vi.spyOn(password.form!, "requestSubmit").mockImplementation(() => {});
+      expect(passwordBlock().hidden).toBe(false);
+      fireEvent[event](screen.getByRole("button", { name: /passkey/i }));
+      password.value = "fixture-only";
+      expect(fireEvent.submit(password.form!)).toBe(false);
+      vi.advanceTimersByTime(10000);
+      expect(submit).not.toHaveBeenCalled();
+      expect((screen.getByLabelText("Email") as HTMLInputElement).value).toBe("qa@example.invalid");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("offers a passkey before the saved password step", () => {
     render(
       <SecureAuthUIProvider config={buildUiConfig()}>
