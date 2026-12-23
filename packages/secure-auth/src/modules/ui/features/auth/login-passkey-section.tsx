@@ -29,6 +29,8 @@ export type LoginPasskeySectionProps = {
   showSocialSignIn?: boolean;
   /** When true, the email is already captured, so the hint no longer asks for it. */
   emailKnown?: boolean;
+  loadTwoFactorDocument?: boolean;
+  onPasskeyIntent?: () => void;
 };
 
 export type PasskeyLoginCapabilityStatus = "checking" | "supported" | "unsupported";
@@ -41,6 +43,8 @@ export function LoginPasskeySection({
   hooks,
   showSocialSignIn = true,
   emailKnown = false,
+  loadTwoFactorDocument = false,
+  onPasskeyIntent,
 }: LoginPasskeySectionProps) {
   const router = useRouter();
   const [error, setError] = useState("");
@@ -86,7 +90,14 @@ export function LoginPasskeySection({
         return;
       }
       if (result.outcome === "requires-two-factor") {
-        router.push(result.redirectTo);
+        // A fresh document lets extensions scan the MFA field after WebAuthn.
+        if (loadTwoFactorDocument) {
+          const target = new URL(result.redirectTo, window.location.href);
+          if (target.origin !== window.location.origin) throw new Error("Invalid MFA destination");
+          window.location.assign(target.href);
+        } else {
+          router.push(result.redirectTo);
+        }
         return;
       }
       if (result.outcome === "signed-in-integration-failed") {
@@ -124,7 +135,12 @@ export function LoginPasskeySection({
         className="w-full"
         disabled={passkeyLoading || passkeyCapability !== "supported"}
         aria-busy={passkeyCapability === "checking" || passkeyLoading}
-        onClick={() => void handlePasskeySignIn()}
+        onPointerEnter={onPasskeyIntent}
+        onFocus={onPasskeyIntent}
+        onClick={() => {
+          onPasskeyIntent?.();
+          void handlePasskeySignIn();
+        }}
       >
         {passkeyLoading
           ? "Signing in…"

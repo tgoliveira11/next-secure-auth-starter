@@ -70,6 +70,55 @@ describe("TwoStepLoginPanel", () => {
     delete window.turnstile;
   });
 
+  it.each(["pointerEnter", "focus"] as const)("preserves the autofilled email on passkey %s", event => {
+    vi.useFakeTimers();
+    try {
+      render(
+        <SecureAuthUIProvider config={buildUiConfig()}>
+          <TwoStepLoginPanel appSlug="test-app" autoSubmitSavedLogin />
+        </SecureAuthUIProvider>
+      );
+      const email = screen.getByLabelText("Email") as HTMLInputElement;
+      email.value = "qa@example.invalid";
+      const submit = vi.spyOn(email.form!, "requestSubmit").mockImplementation(() => {});
+      fireEvent[event](screen.getByRole("button", { name: /passkey/i }));
+      vi.advanceTimersByTime(10000);
+      expect(submit).not.toHaveBeenCalled();
+      expect(email.value).toBe("qa@example.invalid");
+      expect(passwordBlock().hidden).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("offers a passkey before the saved password step", () => {
+    render(
+      <SecureAuthUIProvider config={buildUiConfig()}>
+        <TwoStepLoginPanel appSlug="test-app" autoSubmitSavedLogin />
+      </SecureAuthUIProvider>
+    );
+    expect(screen.getByRole("button", { name: /passkey/i })).toBeTruthy();
+    expect(passwordBlock().hidden).toBe(true);
+  });
+
+  it("keeps separate steps even after a complete extension fill without React change events", () => {
+    renderPanel();
+    const email = screen.getByLabelText("Email") as HTMLInputElement;
+    const password = screen.getByLabelText("Password") as HTMLInputElement;
+    email.value = "qa@example.invalid";
+    password.value = "test-only";
+    expect(fireEvent.submit(email.form!)).toBe(false);
+  });
+
+  it("reads an extension-filled email from the DOM when only the username is available", () => {
+    renderPanel();
+    const email = screen.getByLabelText("Email") as HTMLInputElement;
+    email.value = "qa@example.invalid";
+    expect(fireEvent.submit(email.form!)).toBe(false);
+    expect(email.value).toBe("qa@example.invalid");
+    expect(passwordBlock().hidden).toBe(false);
+  });
+
   it("shows only email, forgot password and OAuth on the first step", () => {
     renderPanel(buildUiConfig({ oauthProviderIds: ["google"] }));
 
@@ -200,8 +249,10 @@ describe("TwoStepLoginPanel", () => {
 
     expect(screen.queryByLabelText("Verification challenge")).toBeNull();
 
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "person@example.com" } });
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    const email = screen.getByLabelText("Email") as HTMLInputElement;
+    email.value = "person@example.com";
+    (screen.getByLabelText("Password") as HTMLInputElement).value = "test-only";
+    expect(fireEvent.submit(email.form!)).toBe(false);
 
     expect(screen.getByLabelText("Verification challenge")).toBeTruthy();
   });

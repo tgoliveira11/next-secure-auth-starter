@@ -52,6 +52,25 @@ describe("LoginPasskeySection", () => {
     expect(screen.getByText(/does not support passkey sign-in/i)).toBeTruthy();
   });
 
+  it("loads a new MFA document for password-manager scans", async () => {
+    vi.spyOn(passkeyClient, "isPasskeyLoginSupported").mockReturnValue(true);
+    vi.spyOn(passkeyClient, "signInWithPasskey").mockResolvedValue({
+      outcome: "requires-two-factor",
+      redirectTo: "/login/2fa?mode=credentials",
+    });
+    const assign = vi.spyOn(window.location, "assign").mockImplementation(() => {});
+    document.body.insertAdjacentHTML(
+      "afterbegin",
+      '<form id="login-credentials-form"><input name="email" value="qa@example.invalid"></form>'
+    );
+    render(<LoginPasskeySection appSlug="test-app" loadTwoFactorDocument />);
+    fireEvent.click(await screen.findByRole("button", { name: "Sign in with passkey" }));
+    await waitFor(() => expect(assign).toHaveBeenCalledWith(
+      new URL("/login/2fa?mode=credentials", window.location.href).href
+    ));
+    expect(mocks.push).not.toHaveBeenCalled();
+  });
+
   it("honors a typed post-login integration action redirect", async () => {
     vi.spyOn(passkeyClient, "isPasskeyLoginSupported").mockReturnValue(true);
     vi.spyOn(passkeyClient, "signInWithPasskey").mockResolvedValue({

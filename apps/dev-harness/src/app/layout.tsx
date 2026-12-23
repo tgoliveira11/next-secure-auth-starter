@@ -1,3 +1,4 @@
+import { getServerSession } from "next-auth";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Providers } from "@/components/providers";
@@ -26,12 +27,19 @@ export const dynamic = "force-dynamic";
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // `getResolvedUIConfig()` applies admin panel config overrides (e.g. `ui.login.twoStep`).
   const uiConfig = await secureAuth.getResolvedUIConfig();
+  // Include pending OAuth challenges in the first HTML for extension page-load scans.
+  const session = await getServerSession((await secureAuth.getServices()).getAuthOptions());
 
   return (
     <html lang="en">
       <body className="relative min-h-screen antialiased">
         <SkipLink />
-        <Providers uiConfig={uiConfig}>{children}</Providers>
+        <Providers
+          uiConfig={uiConfig}
+          initialSession={session?.twoFactorPending || !session ? session : undefined}
+        >
+          {children}
+        </Providers>
       </body>
     </html>
   );

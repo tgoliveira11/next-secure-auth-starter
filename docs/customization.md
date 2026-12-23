@@ -87,6 +87,26 @@ export default function Page() {
 }
 ```
 
+### Password managers and two-factor login
+
+For an email-first login, pass `twoStep` and `autoSubmitSavedLogin` to
+`LoginPage`. Pass `initialPasswordStep={params.step === "password"}` from
+the server using the login page search parameters. This offers passkeys on
+the first screen and loads a fresh document for password autofill. Only the
+email draft is stored in session storage. The initial autofill window lasts
+nine seconds. The email step waits six seconds before advancing. Pointing at
+the passkey button, focusing it or starting sign-in cancels automatic advancement.
+After a passkey challenge, MFA opens in a new document. For OAuth, supply
+the pending NextAuth session to SessionProvider on the server so the initial
+HTML includes the MFA form. CAPTCHA disables this automation.
+
+The login challenge focuses one `autocomplete="one-time-code"` field. Entering or
+filling all six digits triggers a native form submission after 200 ms. A prior submit
+event cancels that timer. After an error, submit the corrected code manually. Opening
+the backup-code section also disables automatic submission. The server still verifies
+the challenge and the submitted factor. Extension settings, vault unlock and item
+selection remain under the user's control.
+
 ### Two-step login page
 
 Set `ui.login.twoStep: true` (or `AUTH_LOGIN_TWO_STEP=true` in your env mapper) to split `/login`

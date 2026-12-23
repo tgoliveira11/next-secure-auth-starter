@@ -34,6 +34,8 @@ export function LoginPage({
   submitLabel,
   continueLabel,
   twoStep: twoStepProp,
+  autoSubmitSavedLogin,
+  initialPasswordStep,
   afterLoginPath,
   redirectIfAuthenticated,
   authenticatedRedirectPath,
@@ -64,6 +66,8 @@ export function LoginPage({
       <Card className="space-y-6">
         {twoStep ? (
           <TwoStepLoginPanel
+            autoSubmitSavedLogin={autoSubmitSavedLogin}
+            initialPasswordStep={initialPasswordStep}
             appSlug={appSlug}
             loginAction={resolved.login}
             forgotPasswordPath={resolved.forgotPassword}

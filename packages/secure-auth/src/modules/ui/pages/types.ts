@@ -101,6 +101,9 @@ export type SecureAuthPageProps = BasePageProps & {
 };
 
 export type LoginPageProps = SecureAuthPageProps & {
+  /** Opt in to separate document loads for password-manager autofill. */
+  autoSubmitSavedLogin?: boolean;
+  initialPasswordStep?: boolean;
   registerLinkLabel?: string;
   forgotPasswordLinkLabel?: string;
   submitLabel?: string;
