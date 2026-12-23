@@ -104,8 +104,11 @@ describe("TwoStepLoginPanel", () => {
       const password = screen.getByLabelText("Password") as HTMLInputElement;
       const submit = vi.spyOn(password.form!, "requestSubmit").mockImplementation(() => {});
       expect(passwordBlock().hidden).toBe(false);
-      fireEvent[event](screen.getByRole("button", { name: /passkey/i }));
       password.value = "fixture-only";
+      expect(fireEvent.submit(password.form!)).toBe(false);
+      vi.advanceTimersByTime(3000);
+      expect(submit).not.toHaveBeenCalled();
+      fireEvent[event](screen.getByRole("button", { name: /passkey/i }));
       expect(fireEvent.submit(password.form!)).toBe(false);
       vi.advanceTimersByTime(10000);
       expect(submit).not.toHaveBeenCalled();

@@ -37,7 +37,8 @@ does not loop and a backup code works without a TOTP.
 Use a loopback-only HTTPS test origin with a dedicated Firefox profile and
 a trusted test certificate. Keep the same scheme, hostname and port through
 the entire flow. Register a passkey in security settings and save it to the
-same Enpass item as the test credentials. Sign out. After email autofill,
+same Enpass item as the test credentials. Sign out. Test both email autofill and password autofill after Continue.
+On each screen, without clicking the password field,
 hover or focus the passkey button before six seconds elapse. Wait eight
 seconds, then select it and confirm in Enpass. Verify the passkey options
 and verification calls succeed without a password POST. With MFA enabled,
