@@ -6,6 +6,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.16.3] - 2026-12-23
+
 ### Fixed
 
 - Give saved-login users six seconds to choose a passkey after password autofill. Hovering over or focusing the passkey stops automatic password submission, including early submissions from the extension. Explicit sign-in remains immediate.

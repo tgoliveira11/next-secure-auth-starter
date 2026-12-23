@@ -1,6 +1,6 @@
 {
   "name": "secure-auth",
-  "version": "0.16.2",
+  "version": "0.16.3",
   "private": true,
   "description": "Opinionated Next.js authentication monorepo — @tgoliveira/secure-auth package + starter app (experimental)",
   "repository": {
