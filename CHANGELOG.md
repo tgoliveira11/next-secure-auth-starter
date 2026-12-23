@@ -6,6 +6,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-23
+
 ### Fixed
 
 - Offer opt-in document navigation for password managers with passkey selection on the email screen. Preserve the autofilled email during passkey selection and load MFA in a fresh document after WebAuthn. Render pending OAuth challenges on first load in the harness. Focus and submit complete six-digit login codes automatically, and allow recovery codes without a TOTP.
