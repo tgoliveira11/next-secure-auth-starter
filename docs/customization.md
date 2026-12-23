@@ -348,3 +348,5 @@ Optional `ui.cssVariables` apply at runtime via `SecureAuthUIProvider`.
 - Rate-limit key semantics
 
 See [security.md](./security.md) for security boundaries.
+
+See the [Enpass integration and LiqSense acceptance checklist](enpass.md).

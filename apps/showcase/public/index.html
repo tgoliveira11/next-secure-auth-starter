@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secure Auth — Authentication for Next.js</title>
+<meta name="description" content="Explore password, passkey, OAuth and MFA flows for Next.js. Try interactive demos for Enpass, admin controls and scoped API keys. Install @tgoliveira/secure-auth from npm.">
+<link rel="canonical" href="https://secure-auth.tgoliveira11.tech/">
+<meta property="og:title" content="Secure Auth — One account. Many ways in.">
+<meta property="og:description" content="Explore authentication for people and services in Next.js.">
+<meta property="og:image" content="https://secure-auth.tgoliveira11.tech/assets/social.jpg">
+<meta property="og:url" content="https://secure-auth.tgoliveira11.tech/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#faf6eb">
+<link rel="icon" href="mark.svg">
+<link rel="preload" href="assets/ui.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="top"><div class="wrap bar">
+<a class="brand" href="#top"><img src="mark.svg" width="33" height="37" alt="">Secure Auth</a>
+<nav id="nav" aria-label="Main"><a href="#playground">Playground</a><a href="#admin">Admin</a><a href="#machines">API &amp; MCP</a><a href="#testing">Testing</a><a href="#install">Docs</a></nav>
+<a class="github" href="https://github.com/tgoliveira11/next-secure-auth-starter"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.58.11.8-.25.8-.56v-2.2c-3.25.72-3.94-1.38-3.94-1.38-.53-1.35-1.3-1.71-1.3-1.71-1.06-.73.08-.71.08-.71 1.18.08 1.8 1.2 1.8 1.2 1.04 1.8 2.74 1.28 3.41.98.1-.75.4-1.27.74-1.56-2.6-.29-5.33-1.3-5.33-5.78 0-1.28.46-2.32 1.2-3.15-.12-.3-.52-1.49.12-3.1 0 0 .98-.32 3.22 1.19a11 11 0 0 1 5.86 0c2.23-1.51 3.21-1.19 3.21-1.19.64 1.61.24 2.8.12 3.1.75.83 1.2 1.87 1.2 3.15 0 4.5-2.74 5.48-5.35 5.77.42.36.8 1.08.8 2.18v3.21c0 .31.21.68.81.56A11.7 11.7 0 0 0 12 .6Z"/></svg>GitHub <span>↗</span></a>
+<button id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+</div></header>
+<main id="main">
+<section class="hero wrap">
+<div class="intro">
+<a class="eyebrow release" href="https://www.npmjs.com/package/@tgoliveira/secure-auth"><b>npm</b> v0.16.1 <i></i> Open source · MIT</a>
+<h1>One account.<br><em>Many ways in.</em></h1>
+<p>Bring passkeys, social sign-in and multi-factor authentication to your Next.js app. Keep users, sessions and access policies in your own PostgreSQL database.</p>
+<div class="actions"><a class="btn" href="#playground">Try the flows <span>↓</span></a><a class="btn outline" href="#install">Get started <span>↗</span></a></div>
+</div>
+<div class="art"><img src="assets/lock.webp" width="1254" height="1254" fetchpriority="high" alt="Hand-engraved orange padlock with a key and an open steel shackle"></div>
+</section>
+<div class="ribbon"><div class="wrap"><span>Next.js</span><b>✳</b><span>TypeScript</span><b>✳</b><span>PostgreSQL</span><b>✳</b><span>Drizzle ORM</span><b>✳</b><span>NextAuth.js</span><b>✳</b><span>WebAuthn</span></div></div>
+<section class="wrap block" id="playground">
+<div class="eyebrow">01 / Sign-in playground</div>
+<h2>Follow a <em>sign-in.</em></h2>
+<p class="lead">Choose a method and step through the checks. This browser simulation uses fictional data. It never requests credentials or creates a real session.</p>
+<div class="lab">
+<div class="tabs" role="group" aria-label="Sign-in method">
+<button data-flow="password" aria-pressed="true">Password</button><button data-flow="passkey" aria-pressed="false">Passkey</button><button data-flow="oauth" aria-pressed="false">OAuth</button><button data-flow="magic" aria-pressed="false">Magic link</button>
+</div>
+<div class="demo">
+<div class="paper"><div class="eyebrow"><img src="mark.svg" width="21" height="24" alt=""> Sample app</div>
+<div id="frame" aria-live="polite"></div>
+<button id="go" class="btn">Continue</button></div>
+<div class="steps"><div class="row"><span class="eyebrow">Session trace</span><button id="reset">↺ Reset</button></div>
+<ol id="timeline"></ol>
+<label><input type="checkbox" id="mfa" checked> Require authenticator code</label></div>
+</div></div>
+<div class="columns">
+<article><h3>Enpass in Firefox</h3><p>With one matching item and autofill enabled, Enpass can fill the email, password and TOTP. In the opt-in layout, hover or focus the passkey button within six seconds to pause automatic navigation. Confirm the passkey in Enpass.</p></article>
+<article><h3>OAuth providers</h3><p>Enable Google, GitHub, Apple or Microsoft Entra ID. When MFA is required, the provider callback leaves the session pending until the second factor succeeds.</p></article>
+<article><h3>Account recovery</h3><p>Offer email verification, password resets and single-use backup codes. Let people review active sessions and revoke access from other devices.</p></article>
+</div>
+</section>
+<section class="shade" id="admin"><div class="wrap block split">
+<div><div class="eyebrow">02 / Administration</div><h2>Control who<br><em>gets in.</em></h2>
+<p>Manage users and roles, restrict registration with invites, review audit events and set lockout policies. Try revoking a fictional session here.</p><a class="textlink" href="https://github.com/tgoliveira11/next-secure-auth-starter/blob/main/docs/v0.3-integration-guide.md">Admin setup guide ↗</a></div>
+<div class="console"><div class="row"><strong>Active sessions</strong><button id="restore">↺ Reset</button></div><div id="sessions"></div><p class="log" id="event" aria-live="polite"></p></div>
+</div></section>
+<section class="wrap block split" id="machines">
+<div><div class="eyebrow">03 / Machine-to-machine</div><h2>Give services<br><em>scoped access.</em></h2>
+<p>Issue, rotate and revoke API keys. A background worker, an integration or the backend of an MCP tool can call your app with a scoped bearer key. Your app hosts the MCP server and decides which tools can call each route.</p>
+<p>Personal keys are separate. They belong to a user and require the personal key service to check the owner and permissions.</p>
+<a class="textlink" href="https://github.com/tgoliveira11/next-secure-auth-starter/blob/main/packages/secure-auth/src/next/api-key-auth.ts">Explore withApiKeyAuth ↗</a></div>
+<div class="terminal"><div class="row eyebrow">Scope simulator <span>GET /api/reports</span></div>
+<pre><code><span>import</span> { withApiKeyAuth }
+  <span>from</span> "@tgoliveira/secure-auth/next";
+
+<span>export const</span> GET = withApiKeyAuth(
+  services,
+  readReports,
+  { scopes: [<b>"reports:read"</b>] }
+);</code></pre>
+<label for="scope">Simulated API key</label>
+<select id="scope"><option value="403">Valid key · users:read</option><option value="200">Valid key · reports:read</option><option value="401">Expired or missing key</option></select>
+<output id="result" aria-live="polite"></output></div>
+</section>
+<section id="testing" class="shade"><div class="wrap block">
+<div class="eyebrow">04 / Testing environments</div><h2>Test the <em>whole flow.</em></h2>
+<div class="columns">
+<article><h3>Development harness</h3><p>Exercise registration, password policies, sessions and MFA against a disposable PostgreSQL database. Use the email console for development.</p><a class="textlink" href="https://github.com/tgoliveira11/next-secure-auth-starter/tree/main/apps/dev-harness">Run the harness ↗</a></article>
+<article><h3>Consumer demo</h3><p>Inspect the App Router handlers, database wiring, provider setup and UI configuration in a complete example app.</p><a class="textlink" href="https://github.com/tgoliveira11/next-secure-auth-starter/tree/main/apps/consumer-demo">Open the reference app ↗</a></article>
+<article><h3>Browser acceptance</h3><p>Tested in an isolated HTTPS sandbox with Firefox and Enpass. Password and passkey flows used real MFA. The OAuth test simulated the provider and verified a real TOTP.</p><a class="textlink" href="https://github.com/tgoliveira11/next-secure-auth-starter/blob/main/docs/enpass.md">Enpass integration checklist ↗</a></article>
+</div></div></section>
+<section class="wrap block split" id="install">
+<div><div class="eyebrow">05 / npm package</div><h2>Build with<br><em>Secure Auth.</em></h2><p>Install the package, connect your Drizzle database and email provider, then mount the routes you need in Next.js.</p><a class="textlink" href="https://www.npmjs.com/package/@tgoliveira/secure-auth">View on npm ↗</a></div>
+<div><div class="command"><code>npm install @tgoliveira/secure-auth</code><button id="copy">Copy</button></div>
+<div class="guides">
+<a href="https://github.com/tgoliveira11/next-secure-auth-starter/blob/main/docs/consumer-quick-start.md">Integration quick start <span>↗</span></a>
+<a href="https://github.com/tgoliveira11/next-secure-auth-starter/blob/main/docs/customization.md">Customize the login screens <span>↗</span></a>
+<a href="https://github.com/tgoliveira11/next-secure-auth-starter/blob/main/docs/security.md">Security and deployment <span>↗</span></a>
+<a href="https://github.com/tgoliveira11/next-secure-auth-starter/releases/tag/secure-auth-v0.16.1">Release notes · v0.16.1 <span>↗</span></a>
+</div></div></section>
+</main>
+<footer><div class="wrap row"><a class="brand" href="#top"><img src="mark.svg" width="26" height="29" alt="">Secure Auth</a><a href="https://tgoliveira11.tech/">Thiago Oliveira ↗</a><a href="#top">Back to top ↑</a></div></footer>
+</body></html>
