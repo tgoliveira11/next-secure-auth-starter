@@ -117,3 +117,8 @@ footer .row{flex-wrap:wrap;gap:18px;padding:28px 0}footer .brand{width:100%}.spl
 }
 @media(max-width:410px){.github{font-size:0;gap:0}.github span{display:none}.btn{font-size:14px;gap:10px;padding:14px}.tabs button{font-size:12px}.ribbon span{font-size:13px}.actions{gap:10px}.paper,.console,.terminal{padding:17px}.terminal code{font-size:11px}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
+
+.privacy{padding-block:20px 32px;border-top:1px solid var(--rule);font-size:14px;line-height:1.6;color:var(--muted)}
+.privacy a{text-decoration:underline}
+.privacy button{margin:12px 12px 0 0;padding:10px 14px;border:1px solid currentColor;border-radius:8px;font:inherit;color:var(--ink);background:transparent;cursor:pointer}
+.privacy button:disabled{opacity:.65;cursor:default}
