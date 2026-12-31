@@ -1,5 +1,13 @@
-{"headers":[{"source":"/(.*)","headers":[
-{"key":"Content-Security-Policy","value":"default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"},
-{"key":"X-Content-Type-Options","value":"nosniff"},
-{"key":"Referrer-Policy","value":"no-referrer"}
-]}]}
+{"headers":[
+  {"source":"/(.*)","headers":[
+    {"key":"X-Content-Type-Options","value":"nosniff"},
+    {"key":"Referrer-Policy","value":"no-referrer"}
+  ]},
+  {"source":"/((?!metrics[.]html$).*)","headers":[
+    {"key":"Content-Security-Policy","value":"default-src 'self'; frame-src https://secure-auth-eight-gold.vercel.app/metrics.html; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"}
+  ]},
+  {"source":"/metrics.html","headers":[
+    {"key":"X-Robots-Tag","value":"noindex, nofollow"},
+    {"key":"Content-Security-Policy","value":"sandbox allow-scripts allow-same-origin; default-src 'none'; script-src https://secure-auth-eight-gold.vercel.app/metrics.js https://www.googletagmanager.com/gtag/js; connect-src https://www.google-analytics.com https://region1.google-analytics.com; frame-ancestors https://secure-auth.tgoliveira11.tech; base-uri 'none'; form-action 'none'"}
+  ]}
+]}
